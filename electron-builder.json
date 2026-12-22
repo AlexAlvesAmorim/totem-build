@@ -1,0 +1,39 @@
+{
+  "appId": "com.alexalvesamorim.totem",
+  "productName": "Totem Build",
+  "copyright": "Copyright © 2026 Alex Alves Amorim",
+  "buildVersion": "1.0.0",
+  "directories": {
+    "output": "release",
+    "app": "dist",
+    "resources": "resources"
+  },
+  "files": [
+    "electron/**/*",
+    "renderer/**/*"
+  ],
+  "extraMetadata": {
+    "main": "electron/main/index.js"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "resources/icon.ico",
+    "publisherName": "Alex Alves Amorim"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "runAfterFinish": false
+  },
+  "publish": null,
+  "electronDownload": {
+    "mirror": "https://npmmirror.com/mirrors/electron/"
+  }
+}
