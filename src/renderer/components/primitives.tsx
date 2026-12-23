@@ -1,13 +1,21 @@
 import type { CSSProperties } from 'react'
-import { Check, CupSoda, Popcorn, ShoppingBag, Sparkles, Ticket } from 'lucide-react'
+import { Check, Croissant, CupSoda, Pizza, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
 
-type IconeProduto = typeof Ticket
+type IconeProduto = typeof Pizza
 
 export function iconePorProduto(nome: string, categoria?: string): IconeProduto {
   const texto = `${nome} ${categoria ?? ''}`.toLowerCase()
-  if (texto.includes('pipoca')) return Popcorn
-  if (texto.includes('refrigerante') || texto.includes('suco') || texto.includes('bebida')) return CupSoda
-  if (texto.includes('ingresso') || texto.includes('cinema') || categoria === 'ingresso') return Ticket
+  if (texto.includes('pizza')) return Pizza
+  if (texto.includes('pastel')) return Croissant
+  if (texto.includes('burger') || texto.includes('hamburguer') || texto.includes('sanduiche')) return Sandwich
+  if (
+    texto.includes('refrigerante') ||
+    texto.includes('suco') ||
+    texto.includes('milkshake') ||
+    texto.includes('caldo de cana') ||
+    texto.includes('bebida')
+  )
+    return CupSoda
   if (categoria === 'produto' || texto.includes('lanche')) return ShoppingBag
   return Sparkles
 }

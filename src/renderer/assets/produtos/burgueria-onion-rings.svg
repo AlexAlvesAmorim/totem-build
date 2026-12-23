@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="burgueria-onion-rings">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#e6a75d"/><stop offset="1" stop-color="#9c5604"/>
+</linearGradient>
+<linearGradient id="dourado" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#d97706"/>
+</linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="374" cy="184" r="20" fill="#ffffff" opacity="0.06"/><circle cx="516" cy="523" r="22" fill="#ffffff" opacity="0.09"/><circle cx="87" cy="38" r="15" fill="#ffffff" opacity="0.05"/><circle cx="240" cy="136" r="20" fill="#ffffff" opacity="0.08"/><circle cx="642" cy="402" r="26" fill="#ffffff" opacity="0.10"/><circle cx="38" cy="431" r="10" fill="#ffffff" opacity="0.06"/><circle cx="229" cy="443" r="12" fill="#ffffff" opacity="0.12"/><circle cx="780" cy="568" r="22" fill="#ffffff" opacity="0.09"/><circle cx="766" cy="64" r="11" fill="#ffffff" opacity="0.11"/><circle cx="62" cy="242" r="21" fill="#ffffff" opacity="0.13"/><circle cx="107" cy="71" r="24" fill="#ffffff" opacity="0.10"/><circle cx="232" cy="538" r="17" fill="#ffffff" opacity="0.11"/><circle cx="288" cy="424" r="18" fill="#ffffff" opacity="0.13"/><circle cx="466" cy="483" r="15" fill="#ffffff" opacity="0.08"/><circle cx="633" cy="179" r="25" fill="#ffffff" opacity="0.08"/><circle cx="96" cy="73" r="24" fill="#ffffff" opacity="0.09"/><circle cx="501" cy="311" r="23" fill="#ffffff" opacity="0.12"/><circle cx="387" cy="201" r="24" fill="#ffffff" opacity="0.12"/><circle cx="494" cy="436" r="13" fill="#ffffff" opacity="0.07"/><circle cx="761" cy="59" r="26" fill="#ffffff" opacity="0.10"/><circle cx="501" cy="208" r="11" fill="#ffffff" opacity="0.10"/><circle cx="678" cy="443" r="15" fill="#ffffff" opacity="0.05"/>
+<ellipse cx="400" cy="466" rx="235" ry="32" fill="#000000" opacity="0.22"/>
+<ellipse cx="400" cy="442" rx="225" ry="32" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/><circle cx="490" cy="315" r="38" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="490" cy="315" r="38" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(177 490 315)"/><circle cx="295" cy="401" r="46" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="295" cy="401" r="46" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(360 295 401)"/><circle cx="296" cy="352" r="39" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="296" cy="352" r="39" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(196 296 352)"/><circle cx="382" cy="381" r="48" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="382" cy="381" r="48" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(25 382 381)"/><circle cx="506" cy="394" r="37" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="506" cy="394" r="37" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(54 506 394)"/><circle cx="297" cy="380" r="40" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="297" cy="380" r="40" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(333 297 380)"/><circle cx="397" cy="319" r="33" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="397" cy="319" r="33" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(158 397 319)"/><circle cx="507" cy="379" r="31" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="507" cy="379" r="31" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(229 507 379)"/><circle cx="452" cy="355" r="47" fill="none" stroke="#d99a35" stroke-width="17"/>
+<circle cx="452" cy="355" r="47" fill="none" stroke="#f4c26a" stroke-width="7" stroke-dasharray="70 400" transform="rotate(203 452 355)"/>
+</svg>

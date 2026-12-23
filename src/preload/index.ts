@@ -8,7 +8,7 @@ const electronAPI: ElectronAPI = {
   salvarVenda: (dados) => ipcRenderer.invoke('db:salvar-venda', dados),
   listarVendas: () => ipcRenderer.invoke('db:listar-vendas'),
 
-  // Impressão (comprovante / ingresso) — invoke para devolver sucesso/erro real
+  // Impressão (comprovante do pedido) — invoke para devolver sucesso/erro real
   imprimirComprovante: (dados) => ipcRenderer.invoke('imprimir:comprovante', dados),
 
   // Configurações — a chave é repassada ao main

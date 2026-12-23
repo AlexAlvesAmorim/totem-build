@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="pizzaria-quatro-queijos">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f1ce5e"/><stop offset="1" stop-color="#a88106"/>
+</linearGradient>
+<linearGradient id="dourado" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#d97706"/>
+</linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="639" cy="262" r="21" fill="#ffffff" opacity="0.07"/><circle cx="676" cy="119" r="18" fill="#ffffff" opacity="0.13"/><circle cx="386" cy="162" r="16" fill="#ffffff" opacity="0.09"/><circle cx="731" cy="176" r="9" fill="#ffffff" opacity="0.05"/><circle cx="687" cy="281" r="7" fill="#ffffff" opacity="0.08"/><circle cx="369" cy="45" r="10" fill="#ffffff" opacity="0.07"/><circle cx="20" cy="589" r="24" fill="#ffffff" opacity="0.06"/><circle cx="240" cy="43" r="21" fill="#ffffff" opacity="0.07"/><circle cx="293" cy="478" r="14" fill="#ffffff" opacity="0.05"/><circle cx="297" cy="195" r="9" fill="#ffffff" opacity="0.09"/><circle cx="502" cy="579" r="16" fill="#ffffff" opacity="0.13"/><circle cx="684" cy="502" r="18" fill="#ffffff" opacity="0.06"/><circle cx="449" cy="584" r="26" fill="#ffffff" opacity="0.07"/><circle cx="676" cy="199" r="12" fill="#ffffff" opacity="0.08"/><circle cx="105" cy="237" r="14" fill="#ffffff" opacity="0.11"/><circle cx="471" cy="197" r="26" fill="#ffffff" opacity="0.11"/><circle cx="225" cy="529" r="20" fill="#ffffff" opacity="0.05"/><circle cx="222" cy="312" r="16" fill="#ffffff" opacity="0.12"/><circle cx="211" cy="265" r="6" fill="#ffffff" opacity="0.13"/><circle cx="331" cy="287" r="8" fill="#ffffff" opacity="0.11"/><circle cx="426" cy="31" r="16" fill="#ffffff" opacity="0.12"/><circle cx="590" cy="396" r="18" fill="#ffffff" opacity="0.12"/>
+
+<ellipse cx="400" cy="512" rx="265" ry="34" fill="#000000" opacity="0.22"/>
+<circle cx="400" cy="300" r="238" fill="#92400e"/>
+<circle cx="400" cy="300" r="238" fill="none" stroke="#78350f" stroke-width="4"/>
+<circle cx="400" cy="300" r="212" fill="#e8a34c"/>
+<circle cx="400" cy="300" r="188" fill="#d98a1f"/>
+<circle cx="400" cy="300" r="168" fill="#f6c453"/>
+<circle cx="408" cy="355" r="14" fill="#f59e0b" opacity="0.9"/><circle cx="412" cy="426" r="14" fill="#fde68a" opacity="0.9"/><circle cx="394" cy="338" r="17" fill="#d6c9a8" opacity="0.9"/><circle cx="293" cy="215" r="15" fill="#fde68a" opacity="0.9"/><circle cx="323" cy="271" r="12" fill="#f59e0b" opacity="0.9"/><circle cx="309" cy="375" r="13" fill="#f59e0b" opacity="0.9"/><circle cx="477" cy="294" r="11" fill="#d6c9a8" opacity="0.9"/><circle cx="316" cy="344" r="17" fill="#fde68a" opacity="0.9"/><circle cx="336" cy="173" r="12" fill="#f59e0b" opacity="0.9"/><circle cx="281" cy="212" r="14" fill="#d6c9a8" opacity="0.9"/><circle cx="400" cy="279" r="12" fill="#fde68a" opacity="0.9"/><circle cx="477" cy="253" r="15" fill="#fbbf24" opacity="0.9"/><circle cx="388" cy="330" r="18" fill="#d6c9a8" opacity="0.9"/><circle cx="273" cy="329" r="14" fill="#fde68a" opacity="0.9"/><circle cx="331" cy="300" r="16" fill="#d6c9a8" opacity="0.9"/><circle cx="364" cy="177" r="18" fill="#f59e0b" opacity="0.9"/>
+</svg>

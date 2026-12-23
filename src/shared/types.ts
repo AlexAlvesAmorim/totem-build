@@ -1,12 +1,15 @@
 export type PaginaTotem =
   | 'welcome'
-  | 'idade'
+  | 'modo'
   | 'menu'
   | 'pagamento'
   | 'sucesso'
   | 'admin'
   | 'vendas'
   | 'produtos'
+
+// Segmento de fast-food do totem (catálogo filtrado por modo)
+export type ModoTotem = 'pizzaria' | 'burgueria' | 'pastelaria'
 
 // Espelha a tabela `produtos` do SQLite (src/main/database.ts)
 export interface Produto {
@@ -15,6 +18,8 @@ export interface Produto {
   preco: number
   categoria: string
   cor: string
+  modo: ModoTotem
+  imagem: string // arquivo .svg em src/renderer/assets/produtos ('' = arte gerada)
   ativo: number
   ordem: number
 }

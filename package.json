@@ -2,7 +2,7 @@
   "name": "totem-build",
   "productName": "Totem Build",
   "version": "1.0.0",
-  "description": "Totem quiosque tipo Kiosk18 - Venda/Emissão de ingressos com verificação de maioridade",
+  "description": "Totem quiosque fast-food (pizzaria, burgueria e pastelaria) - autoatendimento com PIX e impressão do pedido",
   "main": "dist/electron/main/index.js",
   "author": "Alex Alves Amorim",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "electron:dev": "node scripts/dev-electron.mjs",
     "electron:build": "electron-builder",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "better-sqlite3": "^11.0.0",

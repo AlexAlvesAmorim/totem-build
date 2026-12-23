@@ -2,6 +2,8 @@ import Database from 'better-sqlite3'
 import type { Database as BetterSqlite3Database } from 'better-sqlite3'
 import path from 'node:path'
 import { app, BrowserWindow } from 'electron'
+import { CATALOGO_PRODUTOS, MODOS, VERSAO_CATALOGO } from '../shared/catalogo'
+import type { ModoTotem } from '../shared/types'
 
 let db: BetterSqlite3Database | null = null
 
@@ -55,11 +57,7 @@ export function initDatabase(): BetterSqlite3Database {
   garantirColuna('vendas_pendentes', 'venda_id', 'INTEGER')
   garantirColuna('vendas_pendentes', 'tentativa', 'INTEGER NOT NULL DEFAULT 0')
   garantirColuna('vendas_pendentes', 'criada_em', "TEXT NOT NULL DEFAULT ''")
-  garantirColuna('produtos', 'preco', 'REAL NOT NULL DEFAULT 0')
-  garantirColuna('produtos', 'categoria', "TEXT NOT NULL DEFAULT ''")
-  garantirColuna('produtos', 'cor', "TEXT NOT NULL DEFAULT '#2563eb'")
-  garantirColuna('produtos', 'ativo', 'INTEGER NOT NULL DEFAULT 1')
-  garantirColuna('produtos', 'ordem', 'INTEGER NOT NULL DEFAULT 0')
+  // (migrações de `produtos` rodam depois do CREATE TABLE, mais abaixo)
 
   // Tabela de configurações do totem
   db.exec(`
@@ -77,22 +75,45 @@ export function initDatabase(): BetterSqlite3Database {
       preco REAL NOT NULL,
       categoria TEXT NOT NULL,
       cor TEXT NOT NULL,
+      modo TEXT NOT NULL DEFAULT 'pizzaria',
+      imagem TEXT NOT NULL DEFAULT '',
       ativo INTEGER NOT NULL DEFAULT 1,
       ordem INTEGER NOT NULL DEFAULT 0
     )
   `)
 
-  // Insere produtos padrão se a tabela estiver vazia
-  const produtosExistentes = db.prepare('SELECT COUNT(*) as count FROM produtos').get() as { count: number }
-  if (produtosExistentes.count === 0) {
-    const inserirProduto = db.prepare(
-      'INSERT INTO produtos (id, nome, preco, categoria, cor, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    )
-    inserirProduto.run('ingresso-inteira', 'Ingresso Inteira', 50, 'Cinema', '#2563eb', 1, 1)
-    inserirProduto.run('ingresso-meia', 'Ingresso Meia-Entrada', 20, 'Cinema', '#d97706', 1, 2)
-    inserirProduto.run('pipoca-grande', 'Pipoca Grande', 25, 'Lanchonete', '#eab308', 1, 3)
-    inserirProduto.run('refrigerante', 'Refrigerante 500ml', 8, 'Lanchonete', '#3b82f6', 1, 4)
-    inserirProduto.run('refrigerante-lata', 'Refrigerante Lata', 6, 'Lanchonete', '#dc2626', 1, 5)
+  // Migrações da tabela de produtos (bancos antigos: ingresso/cinema)
+  garantirColuna('produtos', 'preco', 'REAL NOT NULL DEFAULT 0')
+  garantirColuna('produtos', 'categoria', "TEXT NOT NULL DEFAULT ''")
+  garantirColuna('produtos', 'cor', "TEXT NOT NULL DEFAULT '#2563eb'")
+  garantirColuna('produtos', 'modo', "TEXT NOT NULL DEFAULT 'pizzaria'")
+  garantirColuna('produtos', 'imagem', "TEXT NOT NULL DEFAULT ''")
+  garantirColuna('produtos', 'ativo', 'INTEGER NOT NULL DEFAULT 1')
+  garantirColuna('produtos', 'ordem', 'INTEGER NOT NULL DEFAULT 0')
+
+  // Catálogo fast-food versionado: a cada versão, substitui os produtos pelos
+  // padrões (15 por modo) em transação — vendas históricas não são afetadas
+  // (guardam o nome do produto em texto, sem chave estrangeira).
+  const conn = db
+  const versaoCatalogo = (
+    conn.prepare('SELECT valor FROM configuracoes WHERE chave = ?').get('catalogo_versao') as
+      | { valor: string }
+      | undefined
+  )?.valor
+  if (versaoCatalogo !== String(VERSAO_CATALOGO)) {
+    const substituirCatalogo = conn.transaction(() => {
+      conn.prepare('DELETE FROM produtos').run()
+      const inserirProduto = conn.prepare(
+        'INSERT INTO produtos (id, nome, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
+      )
+      for (const p of CATALOGO_PRODUTOS) {
+        inserirProduto.run(p.id, p.nome, p.preco, p.categoria, p.cor, p.modo, p.imagem, p.ordem)
+      }
+      conn
+        .prepare('INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES (?, ?)')
+        .run('catalogo_versao', String(VERSAO_CATALOGO))
+    })
+    substituirCatalogo()
   }
 
   return db
@@ -219,32 +240,39 @@ export function registerDatabaseHandlers(
 
   // Salvar/atualizar produto
   ipcMain.handle('produto:salvar', (_event, produto) => {
-    const { id, nome, preco, categoria, cor, ativo, ordem } = produto as {
+    const { id, nome, preco, categoria, cor, modo, imagem, ativo, ordem } = produto as {
       id: string
       nome: string
       preco: number
       categoria: string
       cor: string
+      modo: ModoTotem
+      imagem?: string
       ativo: boolean
       ordem: number
     }
     if (!id || !nome?.trim() || !Number.isFinite(preco) || preco < 0 || !categoria?.trim()) {
       throw new Error('Dados do produto inválidos')
     }
+    if (!MODOS.some((m) => m.id === modo)) {
+      throw new Error('Modo inválido (use pizzaria, burgueria ou pastelaria)')
+    }
+    const corFinal = cor?.trim() || '#2563eb'
+    const imagemFinal = typeof imagem === 'string' ? imagem.trim() : ''
     const conn = getDb()
     const existente = conn.prepare('SELECT id FROM produtos WHERE id = ?').get(id)
     if (existente) {
       conn
         .prepare(
-          'UPDATE produtos SET nome = ?, preco = ?, categoria = ?, cor = ?, ativo = ?, ordem = ? WHERE id = ?'
+          'UPDATE produtos SET nome = ?, preco = ?, categoria = ?, cor = ?, modo = ?, imagem = ?, ativo = ?, ordem = ? WHERE id = ?'
         )
-        .run(nome, preco, categoria, cor, ativo ? 1 : 0, ordem, id)
+        .run(nome, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem, id)
     } else {
       conn
         .prepare(
-          'INSERT INTO produtos (id, nome, preco, categoria, cor, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?)'
+          'INSERT INTO produtos (id, nome, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
-        .run(id, nome, preco, categoria, cor, ativo ? 1 : 0, ordem)
+        .run(id, nome, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem)
     }
     return { sucesso: true }
   })

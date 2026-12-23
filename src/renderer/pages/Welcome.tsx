@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { MouseEventHandler } from 'react'
-import { ArrowRight, Play, Printer, QrCode, ShieldCheck, Ticket } from 'lucide-react'
-import { ProductArt, floatStyle } from '@/components/primitives'
+import { ArrowRight, Clock, Play, Printer, QrCode, UtensilsCrossed } from 'lucide-react'
+import { floatStyle } from '@/components/primitives'
+import { imagemProduto } from '@/assets/produtos'
 
 interface Props {
   onIniciar: () => void
@@ -38,8 +39,8 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
         {/* Coluna principal */}
         <div className="flex flex-col items-start animate-slide-up">
           <span className="glass-chip text-slate-200 mb-6">
-            <Ticket size={18} className="text-[var(--totem-accent)]" />
-            AUTOATENDIMENTO · INGRESSOS
+            <UtensilsCrossed size={18} className="text-[var(--totem-accent)]" />
+            AUTOATENDIMENTO · FAST-FOOD
           </span>
 
           <div
@@ -50,12 +51,12 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
               TOTEM<span className="text-gradient">.</span>
             </div>
             <div className="text-[clamp(1.6rem,3vw,2.6rem)] font-bold text-slate-300 leading-snug mt-2">
-              Ingressos e lanches, <span className="text-white">sem fila.</span>
+              Pizza, burger, pastel e açaí, <span className="text-white">sem fila.</span>
             </div>
           </div>
 
           <p className="text-xl text-slate-400 mt-5 max-w-[520px] leading-relaxed">
-            Escolha seu ingresso, pague com PIX em segundos e retire o comprovante impresso.
+            Escolha o modo do seu pedido, pague com PIX em segundos e retire no balcão.
           </p>
 
           <button
@@ -84,10 +85,10 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
               <QrCode size={18} className="text-emerald-300" /> PIX em segundos
             </span>
             <span className="glass-chip text-slate-200">
-              <Printer size={18} className="text-[var(--totem-accent)]" /> Comprovante impresso
+              <Printer size={18} className="text-[var(--totem-accent)]" /> Comprovante do pedido
             </span>
             <span className="glass-chip text-slate-200">
-              <ShieldCheck size={18} className="text-amber-300" /> Verificação 18+
+              <Clock size={18} className="text-amber-300" /> Pronto em poucos minutos
             </span>
           </div>
         </div>
@@ -98,12 +99,18 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             className="absolute left-0 top-6 w-[340px] rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_35px_70px_-20px_rgba(0,0,0,0.7)] animate-floaty"
             style={floatStyle(-3)}
           >
-            <ProductArt nome="Ingresso Inteira" categoria="Cinema" cor="#2563eb" className="h-44" iconSize={86} />
+            <img
+              src={imagemProduto('pizzaria-pepperoni.svg')}
+              alt="Pizza Pepperoni"
+              className="h-44 w-full object-cover"
+              draggable={false}
+            />
             <div className="bg-white/[0.07] backdrop-blur-xl px-6 py-5 flex items-end justify-between">
               <div>
-                <div className="text-xl font-black leading-tight">Ingresso Inteira</div>
-                <div className="text-slate-400 font-semibold">Cinema · 18+</div>
+                <div className="text-xl font-black leading-tight">Pizza Pepperoni</div>
+                <div className="text-slate-400 font-semibold">Pizzaria · no forno</div>
               </div>
+              <div className="text-2xl font-black text-emerald-300">R$ 44,90</div>
             </div>
           </div>
 
@@ -111,13 +118,18 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             className="absolute right-0 top-[240px] w-[300px] rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_35px_70px_-20px_rgba(0,0,0,0.7)] animate-floaty"
             style={floatStyle(3, 1.2)}
           >
-            <ProductArt nome="Pipoca Grande" categoria="Lanchonete" cor="#d97706" className="h-40" iconSize={80} />
+            <img
+              src={imagemProduto('burgueria-bacon-burger.svg')}
+              alt="Bacon Burger"
+              className="h-40 w-full object-cover"
+              draggable={false}
+            />
             <div className="bg-white/[0.07] backdrop-blur-xl px-6 py-5 flex items-end justify-between">
               <div>
-                <div className="text-xl font-black leading-tight">Pipoca Grande</div>
-                <div className="text-slate-400 font-semibold">Lanchonete</div>
+                <div className="text-xl font-black leading-tight">Bacon Burger</div>
+                <div className="text-slate-400 font-semibold">Burgueria · artesanal</div>
               </div>
-              <div className="text-2xl font-black text-emerald-300">R$ 25,00</div>
+              <div className="text-2xl font-black text-emerald-300">R$ 28,90</div>
             </div>
           </div>
 

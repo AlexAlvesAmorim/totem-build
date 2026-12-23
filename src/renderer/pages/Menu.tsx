@@ -2,15 +2,18 @@ import { useMemo, useState, useEffect } from 'react'
 import type { MouseEventHandler } from 'react'
 import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react'
 import { api } from '@/services/api'
-import type { Produto } from '@shared/types'
+import type { ModoTotem, Produto } from '@shared/types'
+import { CATEGORIA_DOCES, infoModo } from '@shared/catalogo'
+import { imagemProduto } from '@/assets/produtos'
 import { ProductArt } from '@/components/primitives'
 
 interface Props {
+  modo: ModoTotem
   onSelecionarProduto: (produto: string, valor: number) => void
   onCancelar: () => void
 }
 
-export default function Menu({ onSelecionarProduto, onCancelar }: Props) {
+export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [carregando, setCarregando] = useState(true)
   const [categoriaAtiva, setCategoriaAtiva] = useState('Todos')
@@ -19,7 +22,8 @@ export default function Menu({ onSelecionarProduto, onCancelar }: Props) {
     const carregar = async () => {
       try {
         const lista = await api.listarProdutos()
-        setProdutos(lista as Produto[])
+        // Cardápio do modo selecionado (pizzaria, burgueria ou pastelaria)
+        setProdutos((lista as Produto[]).filter((p) => p.modo === modo))
       } catch {
         setProdutos([])
       } finally {
@@ -27,7 +31,7 @@ export default function Menu({ onSelecionarProduto, onCancelar }: Props) {
       }
     }
     carregar()
-  }, [])
+  }, [modo])
 
   const categorias = useMemo(
     () => ['Todos', ...Array.from(new Set(produtos.map((p) => p.categoria)))],
@@ -54,7 +58,7 @@ export default function Menu({ onSelecionarProduto, onCancelar }: Props) {
                 O que você <span className="text-gradient">deseja?</span>
               </h1>
               <p className="text-lg text-slate-400 font-semibold mt-2">
-                Toque em um item para ir ao pagamento
+                Cardápio {infoModo(modo).rotulo} · Toque em um item para ir ao pagamento
               </p>
             </div>
             <button
@@ -102,6 +106,11 @@ export default function Menu({ onSelecionarProduto, onCancelar }: Props) {
                     key={categoria}
                     onClick={() => setCategoriaAtiva(categoria)}
                     className={`chip-cat ${categoriaAtiva === categoria ? 'chip-cat-active' : ''}`}
+                    style={
+                      categoria === CATEGORIA_DOCES
+                        ? { borderColor: 'rgba(244, 114, 182, 0.75)', color: '#fbcfe8' }
+                        : undefined
+                    }
                   >
                     {categoria}
                   </button>
@@ -117,13 +126,22 @@ export default function Menu({ onSelecionarProduto, onCancelar }: Props) {
                     className="product-card animate-slide-up"
                   >
                     <div className="relative">
-                      <ProductArt
-                        nome={produto.nome}
-                        categoria={produto.categoria}
-                        cor={produto.cor}
-                        className="h-44"
-                        iconSize={92}
-                      />
+                      {imagemProduto(produto.imagem) ? (
+                        <img
+                          src={imagemProduto(produto.imagem)}
+                          alt={produto.nome}
+                          className="h-44 w-full object-cover"
+                          draggable={false}
+                        />
+                      ) : (
+                        <ProductArt
+                          nome={produto.nome}
+                          categoria={produto.categoria}
+                          cor={produto.cor}
+                          className="h-44"
+                          iconSize={92}
+                        />
+                      )}
                       <span className="absolute top-4 left-4 glass-chip !py-1.5 text-white shadow-lg">
                         {produto.categoria}
                       </span>

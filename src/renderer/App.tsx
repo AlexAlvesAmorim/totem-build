@@ -1,15 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Welcome from './pages/Welcome'
-import Idade from './pages/Idade'
+import Modo from './pages/Modo'
 import Menu from './pages/Menu'
 import Pagamento from './pages/Pagamento'
 import Sucesso from './pages/Sucesso'
 import Admin from './pages/Admin'
 import Vendas from './pages/Vendas'
 import Produtos from './pages/Produtos'
-import type { PaginaTotem } from '@shared/types'
+import type { ModoTotem, PaginaTotem } from '@shared/types'
+import { infoModo } from '@shared/catalogo'
 import { api } from './services/api'
-import { Ticket, Wifi, WifiOff } from 'lucide-react'
+import { UtensilsCrossed, Wifi, WifiOff } from 'lucide-react'
 import { Stepper } from './components/primitives'
 
 const TEMPO_INATIVIDADE_PADRAO = 30_000
@@ -39,6 +40,7 @@ export default function App() {
     nome: string
     valor: number
   } | null>(null)
+  const [modoSelecionado, setModoSelecionado] = useState<ModoTotem>('pizzaria')
   const [tema, setTema] = useState<string>('aurora')
   const [timeoutInatividade, setTimeoutInatividade] = useState<number>(TEMPO_INATIVIDADE_PADRAO)
   const [modoTeste, setModoTeste] = useState<boolean>(false)
@@ -153,9 +155,9 @@ export default function App() {
     []
   )
 
-  const etapasFluxo = ['18+', 'Produtos', 'Pagamento'] as const
-  const indiceEtapa: Record<string, number> = { idade: 0, menu: 1, pagamento: 2, sucesso: 3 }
-  const mostrarHeaderCliente = pagina === 'idade' || pagina === 'menu' || pagina === 'pagamento' || pagina === 'sucesso'
+  const etapasFluxo = ['Modo', 'Cardápio', 'Pagamento'] as const
+  const indiceEtapa: Record<string, number> = { modo: 0, menu: 1, pagamento: 2, sucesso: 3 }
+  const mostrarHeaderCliente = pagina === 'modo' || pagina === 'menu' || pagina === 'pagamento' || pagina === 'sucesso'
 
   return (
     <div className="flex flex-col h-full w-full">
@@ -169,11 +171,13 @@ export default function App() {
                   'linear-gradient(135deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6))',
               }}
             >
-              <Ticket size={26} strokeWidth={2.2} />
+              <UtensilsCrossed size={26} strokeWidth={2.2} />
             </div>
             <div className="leading-tight">
               <div className="text-xl font-black tracking-wide">TOTEM BUILD</div>
-              <div className="text-xs font-bold tracking-[0.22em] text-slate-400">AUTOATENDIMENTO</div>
+              <div className="text-xs font-bold tracking-[0.22em] text-slate-400">
+                AUTOATENDIMENTO · {infoModo(modoSelecionado).rotulo.toUpperCase()}
+              </div>
             </div>
           </div>
 
@@ -210,21 +214,25 @@ export default function App() {
         />
       )}
       {pagina === 'welcome' && (
-        <Welcome onIniciar={() => irPara('idade')} onAdmin={entrarAdmin} />
+        <Welcome onIniciar={() => irPara('modo')} onAdmin={entrarAdmin} />
       )}
-      {pagina === 'idade' && (
-        <Idade
-          onLiberado={() => irPara('menu')}
-          onBloqueado={() => irPara('welcome')}
+      {pagina === 'modo' && (
+        <Modo
+          onSelecionar={(modo) => {
+            setModoSelecionado(modo)
+            irPara('menu')
+          }}
+          onVoltar={() => irPara('welcome')}
         />
       )}
       {pagina === 'menu' && (
         <Menu
+          modo={modoSelecionado}
           onSelecionarProduto={(nome, valor) => {
             setProdutoSelecionado({ nome, valor })
             irPara('pagamento')
           }}
-          onCancelar={() => irPara('welcome')}
+          onCancelar={() => irPara('modo')}
         />
       )}
       {pagina === 'pagamento' && produtoSelecionado && (

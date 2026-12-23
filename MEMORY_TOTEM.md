@@ -203,3 +203,18 @@ Visual refeito a partir das referências de kiosques premium, sem mudar lógica/
 - **Admin/Vendas/Produtos:** mesmos tokens (vidro, gradiente, painéis arredondados) via `index.css`; temas continuam trocando o acento de tudo.
 - Componentes novos em `src/renderer/components/primitives.tsx` (`ProductArt`, `Stepper`, `PseudoQRCode`, `Barcode`) usando `lucide-react`.
 - Verificado com screenshots via CDP em Electron real (Welcome/Idade/Menu/Pagamento/PIX/Sucesso) e fluxo ponta a ponta gravando exatamente 1 venda.
+
+---
+
+## 11. Atualização 2026-12-23 — Pivot para fast-food (modos por segmento)
+
+O totem **não é mais de venda de ingressos**: virou autoatendimento de fast-food para pizzaria, burgueria, pastelaria e similares.
+
+- **Fluxo novo:** `Welcome → Modo → Cardápio → Pagamento → Sucesso`. A tela de verificação 18+ (`Idade.tsx`) foi removida do fluxo e do código; o stepper virou `Modo · Cardápio · Pagamento` e o header mostra o modo atual.
+- **Tela de modo** (`src/renderer/pages/Modo.tsx`): três cards grandes (Pizzaria, Burgueria, Pastelaria) com imagem de destaque, contagem de itens, "a partir de" e chip Doces & Açaí.
+- **Catálogo v2** (`VERSAO_CATALOGO = 2` em `src/shared/catalogo.ts`, fonte única main+renderer): **15 itens por modo**, cada um com imagem própria. Novas colunas `produtos.modo`/`produtos.imagem`; no boot, se a versão do catálogo mudou, os produtos são **substituídos em transação** (vendas históricas preservadas — guardam o nome em texto). Admin de Produtos ganhou seletor de Modo e campo Imagem; o handler `produto:salvar` valida o modo.
+- **Aba Doces & Açaí em todos os modos** (`CATEGORIA_DOCES`): Açaí **300ml / 500ml / 700ml** em pizzaria, burgueria e pastelaria; na pastelaria a aba soma Pastel de Chocolate e Goiabada c/ Queijo. A aba tem destaque visual (borda rosa) no cardápio.
+- **Imagens:** 45 ilustrações SVG locais geradas por `scripts/gerar-imagens.mjs` (determinístico por id — cada pizza/burger/pastel/açaí/bebida é diferente, com variação de cobertura, recheio, montagem e tamanho do açaí) em `src/renderer/assets/produtos/`, resolvidas por `src/renderer/assets/produtos.ts` (`import.meta.glob`). Rodam offline dentro do bundle; produto sem imagem cai no `ProductArt` com ícones fast-food (Pizza/Sandwich/Croissant/CupSoda em `primitives.tsx`).
+- **Correção estrutural:** migrações de `produtos` agora rodam **depois** do `CREATE TABLE` (antes, banco novo falharia no `ALTER TABLE`); `npm run typecheck` virou `tsc -b` (o projeto node emite `shared/catalogo.d.ts`).
+- **Verificado:** `tsc -b` OK, `vite build` OK (45 SVGs no bundle, ~209KB no total), contagem 15/modo e presença das 3 imagens de cada arquivo conferidas por script; fluxo em Electron real pendente de teste em máquina/hardware.
+- Repo publicado em https://github.com/AlexAlvesAmorim/totem-build (commit inicial "Começando um projeto Tottem. Idealizando").

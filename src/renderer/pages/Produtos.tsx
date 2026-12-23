@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import type { MouseEventHandler } from 'react'
 import { api } from '@/services/api'
-import type { Produto } from '@shared/types'
+import type { ModoTotem, Produto } from '@shared/types'
+import { MODOS, infoModo } from '@shared/catalogo'
 
 interface Props {
   onVoltar: () => void
@@ -14,6 +15,8 @@ export default function Produtos({ onVoltar }: Props) {
   const [novoNome, setNovoNome] = useState('')
   const [novoPreco, setNovoPreco] = useState('')
   const [novaCategoria, setNovaCategoria] = useState('')
+  const [novoModo, setNovoModo] = useState<ModoTotem>('pizzaria')
+  const [novaImagem, setNovaImagem] = useState('')
   const [novaCor, setNovaCor] = useState('#2563eb')
   const [ativo, setAtivo] = useState(true)
   const [erroForm, setErroForm] = useState('')
@@ -57,6 +60,8 @@ export default function Produtos({ onVoltar }: Props) {
       preco,
       categoria: novaCategoria,
       cor: novaCor,
+      modo: novoModo,
+      imagem: novaImagem.trim(),
       ativo,
       ordem: editando ? editando.ordem : produtos.length + 1,
     }
@@ -67,6 +72,8 @@ export default function Produtos({ onVoltar }: Props) {
       setNovoNome('')
       setNovoPreco('')
       setNovaCategoria('')
+      setNovoModo('pizzaria')
+      setNovaImagem('')
       setNovaCor('#2563eb')
       setAtivo(true)
       await carregarProdutos()
@@ -80,6 +87,8 @@ export default function Produtos({ onVoltar }: Props) {
     setNovoNome(p.nome)
     setNovoPreco(p.preco.toString())
     setNovaCategoria(p.categoria)
+    setNovoModo(p.modo ?? 'pizzaria')
+    setNovaImagem(p.imagem ?? '')
     setNovaCor(p.cor)
     setAtivo(p.ativo === 1)
   }
@@ -100,6 +109,8 @@ export default function Produtos({ onVoltar }: Props) {
     setNovoNome('')
     setNovoPreco('')
     setNovaCategoria('')
+    setNovoModo('pizzaria')
+    setNovaImagem('')
     setNovaCor('#2563eb')
     setAtivo(true)
   }
@@ -153,7 +164,7 @@ export default function Produtos({ onVoltar }: Props) {
               type="text"
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
-              placeholder="Ex: Ingresso Inteira"
+              placeholder="Ex: Pizza Margherita"
               className="input-totem"
             />
           </div>
@@ -174,7 +185,31 @@ export default function Produtos({ onVoltar }: Props) {
               type="text"
               value={novaCategoria}
               onChange={(e) => setNovaCategoria(e.target.value)}
-              placeholder="Ex: Cinema"
+              placeholder="Ex: Pizzas Salgadas"
+              className="input-totem"
+            />
+          </div>
+          <div>
+            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Modo</div>
+            <select
+              value={novoModo}
+              onChange={(e) => setNovoModo(e.target.value as ModoTotem)}
+              className="input-totem"
+            >
+              {MODOS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.rotulo}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Imagem (.svg)</div>
+            <input
+              type="text"
+              value={novaImagem}
+              onChange={(e) => setNovaImagem(e.target.value)}
+              placeholder="Ex: burgueria-bacon-burger.svg"
               className="input-totem"
             />
           </div>
@@ -257,8 +292,11 @@ export default function Produtos({ onVoltar }: Props) {
                       {p.nome}
                     </div>
                     <div className="text-[1.25rem] text-slate-400">
-                      {p.categoria} • R$ {p.preco.toFixed(2)}
+                      {infoModo(p.modo).rotulo} • {p.categoria} • R$ {p.preco.toFixed(2)}
                     </div>
+                    {p.imagem && (
+                      <div className="text-[1rem] text-slate-500">{p.imagem}</div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-[1rem]">
