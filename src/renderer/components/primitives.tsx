@@ -64,7 +64,7 @@ export function Stepper({ etapas, atual }: StepperProps) {
           <div key={etapa} className="flex items-center gap-3 flex-1 last:flex-none">
             <div className="flex flex-col items-center gap-1.5 shrink-0">
               <div
-                className={`w-11 h-11 rounded-full flex items-center justify-center font-black text-lg transition-all ${
+                className={`w-11 h-11 rounded-full flex items-center justify-center font-black text-lg transition-colors duration-200 ${
                   concluida
                     ? 'bg-emerald-500 text-white'
                     : ativa
@@ -74,8 +74,7 @@ export function Stepper({ etapas, atual }: StepperProps) {
                 style={
                   ativa
                     ? {
-                        backgroundImage:
-                          'linear-gradient(135deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6))',
+                        backgroundColor: 'var(--totem-primary, #2563eb)',
                       }
                     : undefined
                 }
@@ -91,9 +90,8 @@ export function Stepper({ etapas, atual }: StepperProps) {
             {indice < etapas.length - 1 && (
               <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden mb-6">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    indice < atual ? 'w-full bg-emerald-500' : 'w-0'
-                  }`}
+                  className="h-full w-full rounded-full bg-emerald-500 origin-left transition-transform duration-500"
+                  style={{ transform: `scaleX(${indice < atual ? 1 : 0})` }}
                 />
               </div>
             )}

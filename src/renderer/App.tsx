@@ -39,6 +39,7 @@ export default function App() {
   const [produtoSelecionado, setProdutoSelecionado] = useState<{
     nome: string
     valor: number
+    imagem: string
   } | null>(null)
   const [modoSelecionado, setModoSelecionado] = useState<ModoTotem>('pizzaria')
   const [tema, setTema] = useState<string>('aurora')
@@ -167,16 +168,15 @@ export default function App() {
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-[0_16px_32px_-10px_rgba(0,0,0,0.6)]"
               style={{
-                backgroundImage:
-                  'linear-gradient(135deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6))',
+                backgroundColor: 'var(--totem-primary, #2563eb)',
               }}
             >
               <UtensilsCrossed size={26} strokeWidth={2.2} />
             </div>
             <div className="leading-tight">
               <div className="text-xl font-black tracking-wide">TOTEM BUILD</div>
-              <div className="text-xs font-bold tracking-[0.22em] text-slate-400">
-                AUTOATENDIMENTO · {infoModo(modoSelecionado).rotulo.toUpperCase()}
+              <div className="text-sm font-semibold text-slate-400">
+                Modo {infoModo(modoSelecionado).rotulo}
               </div>
             </div>
           </div>
@@ -228,8 +228,8 @@ export default function App() {
       {pagina === 'menu' && (
         <Menu
           modo={modoSelecionado}
-          onSelecionarProduto={(nome, valor) => {
-            setProdutoSelecionado({ nome, valor })
+          onSelecionarProduto={(nome, valor, imagem) => {
+            setProdutoSelecionado({ nome, valor, imagem })
             irPara('pagamento')
           }}
           onCancelar={() => irPara('modo')}
@@ -239,6 +239,7 @@ export default function App() {
         <Pagamento
           produto={produtoSelecionado.nome}
           valor={produtoSelecionado.valor}
+          imagem={produtoSelecionado.imagem}
           onConcluir={() => irPara('sucesso')}
           onCancelar={() => irPara('menu')}
           modoTeste={modoTeste}

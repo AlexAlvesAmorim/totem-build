@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import { pagamento } from '@/services/pagamento'
 import { ProductArt, PseudoQRCode } from '@/components/primitives'
+import { imagemProduto } from '@/assets/produtos'
+import { formatarMoeda } from '@/utils/format'
 
 interface FormaPagamento {
   id: string
@@ -32,6 +34,7 @@ const FORMAS_PAGAMENTO: FormaPagamento[] = [
 interface Props {
   produto: string
   valor: number
+  imagem?: string
   onConcluir: () => void
   onCancelar: () => void
   modoTeste: boolean
@@ -40,6 +43,7 @@ interface Props {
 export default function Pagamento({
   produto,
   valor,
+  imagem,
   onConcluir,
   onCancelar,
   modoTeste,
@@ -182,6 +186,7 @@ export default function Pagamento({
   }
 
   const formaSelecionada = FORMAS_PAGAMENTO.find((f) => f.id === selecao)
+  const urlImagem = imagemProduto(imagem)
 
   return (
     <div className="totem-page">
@@ -189,8 +194,8 @@ export default function Pagamento({
         <div className="max-w-[1150px] w-full mx-auto">
           <div className="flex items-end justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-[clamp(2rem,4vw,3.2rem)] font-black tracking-tight leading-none">
-                Pagamento<span className="text-gradient">.</span>
+              <h1 className="text-[clamp(2rem,4vw,3.2rem)] font-black tracking-tight leading-none text-balance">
+                Pagamento
               </h1>
               <p className="text-lg text-slate-400 font-semibold mt-2">
                 Confira o pedido e escolha como pagar
@@ -207,11 +212,22 @@ export default function Pagamento({
           <div className="grid lg:grid-cols-[400px_1fr] gap-6 items-start pb-4">
             {/* Resumo do pedido / recibo */}
             <aside className="panel-totem !p-0 overflow-hidden animate-slide-up">
-              <ProductArt nome={produto} className="h-40 rounded-t-[2rem]" iconSize={84} />
+              {urlImagem ? (
+                <img
+                  src={urlImagem}
+                  alt={produto}
+                  width={800}
+                  height={600}
+                  className="h-40 w-full object-cover rounded-t-[2rem]"
+                  draggable={false}
+                />
+              ) : (
+                <ProductArt nome={produto} className="h-40 rounded-t-[2rem]" iconSize={84} />
+              )}
               <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-2 text-sm font-black tracking-[0.18em] text-slate-400">
-                    <ReceiptText size={18} /> SEU PEDIDO
+                  <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-400">
+                    <ReceiptText size={18} aria-hidden /> Seu pedido
                   </span>
                   {modoTeste && (
                     <span className="glass-chip !py-1 text-amber-300 border-amber-400/40">
@@ -229,11 +245,11 @@ export default function Pagamento({
 
                 <div className="flex justify-between text-lg font-semibold text-slate-300">
                   <span>Subtotal</span>
-                  <span>R$ {valor.toFixed(2)}</span>
+                  <span className="tabular-nums">{formatarMoeda(valor)}</span>
                 </div>
                 <div className="flex justify-between items-end mt-2">
                   <span className="text-lg font-semibold text-slate-300">Total</span>
-                  <span className="text-4xl font-black text-gradient">R$ {valor.toFixed(2)}</span>
+                  <span className="text-4xl font-black tabular-nums">{formatarMoeda(valor)}</span>
                 </div>
 
                 <div className="flex items-center gap-2 mt-5 text-slate-400 font-semibold">
@@ -253,7 +269,7 @@ export default function Pagamento({
                     key={forma.id}
                     data-id={forma.id}
                     onClick={handleSelecionar}
-                    className={`w-full flex items-center gap-5 p-4 rounded-[1.75rem] border text-left transition-all duration-200 active:scale-[0.99] backdrop-blur-xl ${
+                    className={`w-full flex items-center gap-5 p-4 rounded-[1.75rem] border text-left transition-[transform,border-color,background-color,box-shadow] duration-200 active:scale-[0.99] backdrop-blur-xl ${
                       selecionada
                         ? 'border-emerald-400/70 bg-emerald-400/10 shadow-[0_22px_45px_-16px_rgba(16,185,129,0.5)]'
                         : 'border-white/12 bg-white/[0.05] hover:border-white/25'
@@ -294,7 +310,7 @@ export default function Pagamento({
                           backgroundImage: 'linear-gradient(135deg, #059669, #10b981)',
                         }}
                       >
-                        <QrCode size={28} /> GERAR QR CODE PIX
+                        <QrCode size={28} /> Gerar QR Code Pix
                       </button>
                     </div>
                   )}
@@ -333,7 +349,7 @@ export default function Pagamento({
 
                       <div className="w-full max-w-[520px] flex items-center justify-between">
                         <span className="text-slate-300 font-bold text-lg">Valor</span>
-                        <span className="text-3xl font-black">R$ {qrCode.valor.toFixed(2)}</span>
+                        <span className="text-3xl font-black tabular-nums">{formatarMoeda(qrCode.valor)}</span>
                       </div>
                       <div className="w-full max-w-[520px] flex items-center justify-between">
                         <span className="text-slate-300 font-bold text-lg">Expira em</span>
@@ -357,7 +373,7 @@ export default function Pagamento({
                           className="btn-totem-primary w-full max-w-[520px] h-[68px] rounded-[1.5rem] text-2xl font-black"
                           style={{ backgroundImage: 'linear-gradient(135deg, #059669, #10b981)' }}
                         >
-                          {carregando ? 'Confirmando…' : 'CONFIRMAR PAGAMENTO PIX'}
+                          {carregando ? 'Confirmando…' : 'Confirmar pagamento Pix'}
                         </button>
                       )}
 
@@ -368,7 +384,7 @@ export default function Pagamento({
                       )}
 
                       {erro && (
-                        <div className="w-full max-w-[520px] p-5 rounded-3xl bg-red-500/15 border border-red-400/40 text-red-200 text-xl font-bold text-center inline-flex items-center justify-center gap-3">
+                        <div role="status" aria-live="polite" className="w-full max-w-[520px] p-5 rounded-3xl bg-red-500/15 border border-red-400/40 text-red-200 text-xl font-bold text-center inline-flex items-center justify-center gap-3">
                           <X size={24} className="shrink-0" /> {erro}
                         </div>
                       )}
@@ -388,7 +404,7 @@ export default function Pagamento({
               {selecao && selecao !== 'pix' && (
                 <div className="animate-pop">
                   {erro && (
-                    <div className="mb-4 p-5 rounded-3xl bg-red-500/15 border border-red-400/40 text-red-200 text-xl font-bold text-center">
+                    <div role="status" aria-live="polite" className="mb-4 p-5 rounded-3xl bg-red-500/15 border border-red-400/40 text-red-200 text-xl font-bold text-center">
                       {erro}
                     </div>
                   )}
@@ -397,13 +413,13 @@ export default function Pagamento({
                     className="btn-totem-primary w-full h-[72px] rounded-[1.75rem] text-2xl font-black"
                     disabled={carregando}
                   >
-                    {carregando ? 'Processando…' : 'CONFIRMAR PAGAMENTO'}
+                    {carregando ? 'Processando…' : 'Confirmar pagamento'}
                   </button>
                 </div>
               )}
 
               {selecao === 'pix' && erro && !qrCode && (
-                <div className="p-5 rounded-3xl bg-red-500/15 border border-red-400/40 text-red-200 text-xl font-bold text-center animate-pop">
+                <div role="status" aria-live="polite" className="p-5 rounded-3xl bg-red-500/15 border border-red-400/40 text-red-200 text-xl font-bold text-center animate-pop">
                   {erro}
                 </div>
               )}

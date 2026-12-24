@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import type { MouseEventHandler } from 'react'
+import { BarChart3, ShoppingBag } from 'lucide-react'
 import { THEMES, getThemeById } from '@shared/themes'
 import type { VendaPendente } from '@shared/electron-api'
 import { api } from '@/services/api'
+import { formatarMoeda } from '@/utils/format'
 
 interface Props {
   onSair: () => void
@@ -174,7 +176,7 @@ export default function Admin({
   if (bloqueado) {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-[3rem]">
-        <div className="text-7xl font-black text-gradient tracking-tight mb-[1.5rem] tracking-tight">
+        <div className="text-7xl font-black tracking-tight mb-[1.5rem]">
           ADMIN
         </div>
         <div className="text-[4rem] font-bold text-white mb-[3rem] text-center">
@@ -228,14 +230,14 @@ export default function Admin({
   return (
     <div className="flex flex-col h-full w-full p-[3rem] overflow-y-auto">
       <div className="flex items-center justify-between mb-[3rem]">
-        <div className="text-6xl font-black text-gradient tracking-tight tracking-tight">
-          ADMIN
+        <div className="text-6xl font-black tracking-tight">
+          Admin
         </div>
         <button
           onClick={onSair}
           className="btn-totem-secondary h-20 w-20 min-w-[200px]"
         >
-          SAIR
+          Sair
         </button>
       </div>
 
@@ -243,7 +245,7 @@ export default function Admin({
 
         <div className="panel-totem">
           <div className="text-[3rem] font-bold text-white mb-[3rem]">
-            Aparencia
+            Aparência
           </div>
           <div className="text-[1.5rem] text-slate-400 mb-[2rem]">
             Escolha a cor do totem:
@@ -252,8 +254,11 @@ export default function Admin({
             {THEMES.map((tema) => (
               <button
                 key={tema.id}
+                type="button"
+                aria-label={`Tema ${tema.name}`}
+                title={tema.name}
                 onClick={() => setTemaSelecionado(tema.id)}
-                className="h-20 rounded-3xl border-4 transition-all active:scale-95"
+                className="h-20 rounded-3xl border-4 transition-transform duration-150 active:scale-[0.97]"
                 style={{
                   backgroundColor: tema.primary,
                   borderColor: tema.primaryBorder,
@@ -272,15 +277,17 @@ export default function Admin({
         <div className="panel-totem flex flex-col justify-between">
           <div>
             <div className="text-[3rem] font-bold text-white mb-[3rem]">
-              Configuracao
+              Configuração
             </div>
 
             <div className="mb-[2rem]">
               <div className="flex justify-between items-center mb-[1rem]">
-                <span className="text-[1.5rem] text-slate-300">Timeout de inatividade</span>
-                <span className="text-[1.5rem] text-white">{Math.round(timeoutSelecionado / 1000)}s</span>
+                <label htmlFor="timeout-inatividade" className="text-[1.5rem] text-slate-300">Timeout de inatividade</label>
+                <span className="text-[1.5rem] text-white tabular-nums">{Math.round(timeoutSelecionado / 1000)}s</span>
               </div>
               <input
+                id="timeout-inatividade"
+                name="timeout"
                 type="range"
                 min="10"
                 max="300"
@@ -311,7 +318,7 @@ export default function Admin({
               disabled={carregando}
               className="w-full btn-totem-primary opacity-100"
             >
-              SALVAR
+              Salvar
             </button>
           </div>
         </div>
@@ -321,7 +328,7 @@ export default function Admin({
       {/* Ações rápidas */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-[2rem] w-full max-w-[800px] mt-[3rem]">
         <div className="panel-totem p-[3rem] text-center">
-          <div className="text-[6rem] text-slate-600 mb-[1.5rem]">📊</div>
+          <BarChart3 size={64} className="text-slate-600 mb-[1.5rem] mx-auto" aria-hidden />
           <div className="text-[3rem] font-bold text-white mb-[1rem]">Ver Vendas</div>
           <div className="text-[1.5rem] text-slate-400 mb-[3rem]">
             Acompanhe o histórico completo de vendas e relatórios
@@ -330,12 +337,12 @@ export default function Admin({
             onClick={onVerVendas}
             className="w-full btn-totem-primary"
           >
-            ABRIR RELATÓRIO
+            Abrir relatório
           </button>
         </div>
 
         <div className="panel-totem p-[3rem] text-center">
-          <div className="text-[6rem] text-slate-600 mb-[1.5rem]">🛍️</div>
+          <ShoppingBag size={64} className="text-slate-600 mb-[1.5rem] mx-auto" aria-hidden />
           <div className="text-[3rem] font-bold text-white mb-[1rem]">Gerenciar Produtos</div>
           <div className="text-[1.5rem] text-slate-400 mb-[3rem]">
             Adicione, edite e organize o catálogo do totem
@@ -344,7 +351,7 @@ export default function Admin({
             onClick={onGerenciarProdutos}
             className="w-full btn-totem-primary"
           >
-            GERENCIAR CATÁLOGO
+            Gerenciar catálogo
           </button>
         </div>
       </div>
@@ -352,10 +359,10 @@ export default function Admin({
       {/* Sincronização offline */}
       <div className="panel-totem mt-[3rem] w-full max-w-[800px]">
         <div className="text-[3rem] font-bold text-white mb-[3rem]">
-          Sincronizacao (Offline)
+          Sincronização (offline)
         </div>
         <div className="text-[1.5rem] text-slate-300 mb-[2rem]">
-          Vendas salvas localmente aguardando sincronizacao:
+          Vendas salvas localmente aguardando sincronização:
         </div>
 
         {pendentes.length === 0 ? (
@@ -374,7 +381,7 @@ export default function Admin({
                     {p.produto}
                   </div>
                   <div className="text-[1.25rem] text-slate-400">
-                    R$ {p.valor.toFixed(2)} • tentativa {p.tentativa}
+                    <span className="tabular-nums">{formatarMoeda(p.valor)}</span> • tentativa {p.tentativa}
                   </div>
                 </div>
                 <div className="text-[1.25rem] text-slate-500">
@@ -399,7 +406,7 @@ export default function Admin({
               pendentes.length === 0 ? 'opacity-50 cursor-not-allowed' : ''
             }`}
           >
-            SINCRONIZAR TODAS AS VENDAS
+            Sincronizar todas as vendas
           </button>
         </div>
       </div>

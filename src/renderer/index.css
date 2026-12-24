@@ -7,6 +7,17 @@
     @apply select-none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  :root {
+    color-scheme: dark;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  :where(button, a, input, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--totem-primary, #2563eb);
+    outline-offset: 2px;
   }
 
   html,
@@ -18,25 +29,8 @@
   body {
     @apply overflow-hidden;
     font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background:
-      radial-gradient(1000px 700px at 88% -10%, color-mix(in srgb, var(--totem-accent, #3b82f6) 30%, transparent), transparent 60%),
-      radial-gradient(900px 650px at -10% 112%, color-mix(in srgb, var(--totem-primary, #2563eb) 26%, transparent), transparent 55%),
-      linear-gradient(155deg, #0b1120 0%, #070a14 55%, #05070d 100%);
-    background-attachment: fixed;
-  }
-
-  /* Grade sutil sobre o fundo (referências premium de kiosk) */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+    /* Fundo chapado: produto de balcão, sem grade/glow decorativo */
+    background: linear-gradient(180deg, #0a0d14 0%, #070a12 60%, #05070c 100%);
   }
 
   #root {
@@ -252,15 +246,27 @@
 
 @layer components {
   .btn-totem {
-    @apply px-6 py-4 rounded-3xl font-bold text-4xl transition-all duration-100 active:scale-95 active:bg-opacity-90 shadow-[0_8px_0_rgba(0,0,0,0.3)];
+    @apply px-6 py-4 rounded-3xl font-bold text-4xl active:scale-[0.97] active:bg-opacity-90 shadow-[0_8px_0_rgba(0,0,0,0.3)];
+    transition:
+      transform 160ms var(--ease-out),
+      filter 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-totem-primary:hover {
+      filter: brightness(1.08);
+    }
   }
 
   .btn-totem-primary {
     @apply btn-totem text-white border-0;
-    background-image: linear-gradient(135deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6));
+    background-color: var(--totem-primary, #2563eb);
     box-shadow:
-      0 20px 45px -12px color-mix(in srgb, var(--totem-primary, #2563eb) 65%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      0 12px 28px -12px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
     color: #ffffff;
   }
 
@@ -270,8 +276,8 @@
 
   .btn-totem-danger {
     @apply btn-totem text-white border-0;
-    background-image: linear-gradient(135deg, #dc2626, #f43f5e);
-    box-shadow: 0 20px 45px -12px rgba(220, 38, 38, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    background-color: #dc2626;
+    box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     color: #ffffff;
   }
 
@@ -345,18 +351,21 @@
   }
 
   @keyframes slide-up {
-    from { opacity: 0; transform: translateY(30px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
   .animate-slide-up {
-    animation: slide-up 0.5s ease-out forwards;
+    animation: slide-up 0.35s var(--ease-out) forwards;
   }
 
   /* Badge de conexão */
   .badge-conexao {
     @apply w-full px-4 py-[0.6rem] text-center text-[1.5rem] font-bold border-b;
-    transition: all 0.3s ease;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
   }
 
   .badge-conexao-online {
@@ -375,17 +384,16 @@
 
   .totem-page {
     @apply flex flex-col h-full w-full relative overflow-hidden;
-  }
-
-  .text-gradient {
-    background-image: linear-gradient(120deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    overscroll-behavior: contain;
   }
 
   .chip-cat {
-    @apply px-6 py-3 rounded-full text-xl font-bold transition-all duration-150 active:scale-95 border whitespace-nowrap;
+    @apply px-6 py-3 rounded-full text-xl font-bold active:scale-[0.97] border whitespace-nowrap;
+    transition:
+      transform 180ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.12);
     color: #cbd5e1;
@@ -394,21 +402,26 @@
 
   .chip-cat-active {
     @apply text-white border-transparent;
-    background-image: linear-gradient(135deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6));
-    box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--totem-primary, #2563eb) 70%, transparent);
+    background-color: var(--totem-primary, #2563eb);
   }
 
   .product-card {
-    @apply text-left rounded-[2rem] overflow-hidden border transition-all duration-200 active:scale-[0.98] w-full;
+    @apply text-left rounded-[2rem] overflow-hidden border active:scale-[0.98] w-full;
+    transition:
+      transform 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
     border-color: rgba(255, 255, 255, 0.1);
     box-shadow: 0 24px 45px -18px rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(14px);
   }
 
-  .product-card:hover {
-    border-color: color-mix(in srgb, var(--totem-primary, #2563eb) 55%, rgba(255, 255, 255, 0.1));
-    transform: translateY(-3px);
+  @media (hover: hover) and (pointer: fine) {
+    .product-card:hover {
+      border-color: color-mix(in srgb, var(--totem-primary, #2563eb) 55%, rgba(255, 255, 255, 0.1));
+      transform: translateY(-3px);
+    }
   }
 
   .glass-chip {
@@ -442,12 +455,12 @@
   }
 
   @keyframes pop-in {
-    from { opacity: 0; transform: scale(0.85); }
+    from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
   }
 
   .animate-pop {
-    animation: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation: pop-in 0.3s var(--ease-out) both;
   }
 
   @keyframes ping-soft {
@@ -475,5 +488,17 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: var(--totem-secondary, #64748b);
+  }
+
+  /* Movimento decorativo desligado para quem pede menos movimento */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

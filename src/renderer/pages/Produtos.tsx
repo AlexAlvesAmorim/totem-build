@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import type { MouseEventHandler } from 'react'
+import { Pencil, ShoppingBag, Trash2 } from 'lucide-react'
 import { api } from '@/services/api'
 import type { ModoTotem, Produto } from '@shared/types'
 import { MODOS, infoModo } from '@shared/catalogo'
+import { formatarMoeda } from '@/utils/format'
 
 interface Props {
   onVoltar: () => void
@@ -124,14 +126,14 @@ export default function Produtos({ onVoltar }: Props) {
   return (
     <div className="flex flex-col h-full w-full p-[3rem] overflow-y-auto">
       <div className="flex items-center justify-between mb-[3rem]">
-        <div className="text-6xl font-black text-gradient tracking-tight tracking-tight">
-          PRODUTOS
+        <div className="text-6xl font-black tracking-tight">
+          Produtos
         </div>
         <button
           onClick={onVoltar}
           className="btn-totem-secondary h-20 w-20 min-w-[200px]"
         >
-          VOLTAR
+          Voltar
         </button>
       </div>
 
@@ -159,8 +161,11 @@ export default function Produtos({ onVoltar }: Props) {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-[2rem]">
           <div>
-            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Nome</div>
+            <label htmlFor="produto-nome" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Nome</label>
             <input
+              id="produto-nome"
+              name="nome"
+              autoComplete="off"
               type="text"
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
@@ -169,8 +174,12 @@ export default function Produtos({ onVoltar }: Props) {
             />
           </div>
           <div>
-            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Preço (R$)</div>
+            <label htmlFor="produto-preco" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Preço (R$)</label>
             <input
+              id="produto-preco"
+              name="preco"
+              autoComplete="off"
+              inputMode="decimal"
               type="number"
               step="0.01"
               value={novoPreco}
@@ -180,8 +189,11 @@ export default function Produtos({ onVoltar }: Props) {
             />
           </div>
           <div>
-            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Categoria</div>
+            <label htmlFor="produto-categoria" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Categoria</label>
             <input
+              id="produto-categoria"
+              name="categoria"
+              autoComplete="off"
               type="text"
               value={novaCategoria}
               onChange={(e) => setNovaCategoria(e.target.value)}
@@ -190,8 +202,10 @@ export default function Produtos({ onVoltar }: Props) {
             />
           </div>
           <div>
-            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Modo</div>
+            <label htmlFor="produto-modo" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Modo</label>
             <select
+              id="produto-modo"
+              name="modo"
               value={novoModo}
               onChange={(e) => setNovoModo(e.target.value as ModoTotem)}
               className="input-totem"
@@ -204,8 +218,11 @@ export default function Produtos({ onVoltar }: Props) {
             </select>
           </div>
           <div>
-            <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Imagem (.svg)</div>
+            <label htmlFor="produto-imagem" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Imagem (.svg)</label>
             <input
+              id="produto-imagem"
+              name="imagem"
+              autoComplete="off"
               type="text"
               value={novaImagem}
               onChange={(e) => setNovaImagem(e.target.value)}
@@ -220,7 +237,7 @@ export default function Produtos({ onVoltar }: Props) {
                 <button
                   key={cor}
                   onClick={() => setNovaCor(cor)}
-                  className={`h-16 rounded-xl border-2 transition-all ${
+                  className={`h-16 rounded-xl border-2 transition-[transform,box-shadow] duration-150 ${
                     novaCor === cor
                       ? 'ring-4 ring-white scale-105'
                       : 'border-transparent'
@@ -251,7 +268,7 @@ export default function Produtos({ onVoltar }: Props) {
             onClick={salvarProduto}
             className="w-full btn-totem-primary"
           >
-            {editando ? 'SALVAR ALTERAÇÕES' : 'ADICIONAR PRODUTO'}
+            {editando ? 'Salvar alterações' : 'Adicionar produto'}
           </button>
         </div>
       </div>
@@ -270,7 +287,7 @@ export default function Produtos({ onVoltar }: Props) {
           </div>
         ) : produtos.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-[4rem] text-center">
-            <div className="text-[6rem] text-slate-700 mb-[1rem]">🛍️</div>
+            <ShoppingBag size={64} className="text-slate-700 mb-[1rem]" aria-hidden />
             <div className="text-[2rem] font-bold text-slate-400">
               Nenhum produto cadastrado
             </div>
@@ -292,7 +309,7 @@ export default function Produtos({ onVoltar }: Props) {
                       {p.nome}
                     </div>
                     <div className="text-[1.25rem] text-slate-400">
-                      {infoModo(p.modo).rotulo} • {p.categoria} • R$ {p.preco.toFixed(2)}
+                      {infoModo(p.modo).rotulo} • {p.categoria} • <span className="tabular-nums">{formatarMoeda(p.preco)}</span>
                     </div>
                     {p.imagem && (
                       <div className="text-[1rem] text-slate-500">{p.imagem}</div>
@@ -308,22 +325,28 @@ export default function Produtos({ onVoltar }: Props) {
                     {p.ativo === 1 ? 'Ativo' : 'Inativo'}
                   </span>
                   <button
+                    type="button"
+                    aria-label="Editar produto"
+                    title="Editar produto"
                     onClick={(e) => {
                       e.stopPropagation()
                       editarProduto(p)
                     }}
-                    className="w-14 h-14 rounded-2xl bg-slate-700 text-white text-[1.5rem] border-2 border-slate-600 active:scale-95"
+                    className="w-14 h-14 rounded-2xl bg-slate-700 text-white border-2 border-slate-600 active:scale-[0.97] flex items-center justify-center"
                   >
-                    ✎
+                    <Pencil size={26} aria-hidden />
                   </button>
                   <button
+                    type="button"
+                    aria-label="Excluir produto"
+                    title="Excluir produto"
                     onClick={(e) => {
                       e.stopPropagation()
                       excluirProduto(p.id)
                     }}
-                    className="w-14 h-14 rounded-2xl bg-red-900/30 text-red-400 border-2 border-red-500/30 active:scale-95"
+                    className="w-14 h-14 rounded-2xl bg-red-900/30 text-red-400 border-2 border-red-500/30 active:scale-[0.97] flex items-center justify-center"
                   >
-                    ×
+                    <Trash2 size={26} aria-hidden />
                   </button>
                 </div>
               </div>

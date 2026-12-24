@@ -6,10 +6,11 @@ import type { ModoTotem, Produto } from '@shared/types'
 import { CATEGORIA_DOCES, infoModo } from '@shared/catalogo'
 import { imagemProduto } from '@/assets/produtos'
 import { ProductArt } from '@/components/primitives'
+import { formatarMoeda } from '@/utils/format'
 
 interface Props {
   modo: ModoTotem
-  onSelecionarProduto: (produto: string, valor: number) => void
+  onSelecionarProduto: (produto: string, valor: number, imagem: string) => void
   onCancelar: () => void
 }
 
@@ -44,7 +45,7 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
   const handleSelecionar: MouseEventHandler<HTMLButtonElement> = (event) => {
     const produto = produtos.find((p) => p.id === event.currentTarget.dataset.id)
     if (produto) {
-      onSelecionarProduto(produto.nome, produto.preco)
+      onSelecionarProduto(produto.nome, produto.preco, produto.imagem)
     }
   }
 
@@ -54,8 +55,8 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
         <div className="max-w-[1150px] w-full mx-auto">
           <div className="flex items-end justify-between gap-4 mb-5">
             <div>
-              <h1 className="text-[clamp(2rem,4vw,3.2rem)] font-black tracking-tight leading-none">
-                O que você <span className="text-gradient">deseja?</span>
+              <h1 className="text-[clamp(2rem,4vw,3.2rem)] font-black tracking-tight leading-none text-balance">
+                O que você deseja?
               </h1>
               <p className="text-lg text-slate-400 font-semibold mt-2">
                 Cardápio {infoModo(modo).rotulo} · Toque em um item para ir ao pagamento
@@ -118,18 +119,23 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {visiveis.map((produto) => (
+                {visiveis.map((produto) => {
+                  const urlImagem = imagemProduto(produto.imagem)
+                  return (
                   <button
                     key={produto.id}
                     data-id={produto.id}
                     onClick={handleSelecionar}
-                    className="product-card animate-slide-up"
+                    className="product-card"
                   >
                     <div className="relative">
-                      {imagemProduto(produto.imagem) ? (
+                      {urlImagem ? (
                         <img
-                          src={imagemProduto(produto.imagem)}
+                          src={urlImagem}
                           alt={produto.nome}
+                          width={800}
+                          height={600}
+                          loading="lazy"
                           className="h-44 w-full object-cover"
                           draggable={false}
                         />
@@ -145,8 +151,8 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                       <span className="absolute top-4 left-4 glass-chip !py-1.5 text-white shadow-lg">
                         {produto.categoria}
                       </span>
-                      <span className="absolute bottom-4 right-4 bg-white text-slate-950 font-black text-xl px-4 py-2 rounded-full shadow-[0_16px_30px_-10px_rgba(0,0,0,0.5)]">
-                        R$ {produto.preco.toFixed(2)}
+                      <span className="absolute bottom-4 right-4 bg-white text-slate-950 font-black text-xl px-4 py-2 rounded-full shadow-[0_16px_30px_-10px_rgba(0,0,0,0.5)] tabular-nums">
+                        {formatarMoeda(produto.preco)}
                       </span>
                     </div>
                     <div className="p-6 flex items-center justify-between gap-4">
@@ -165,7 +171,8 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                       </span>
                     </div>
                   </button>
-                ))}
+                  )
+                })}
               </div>
             </>
           )}

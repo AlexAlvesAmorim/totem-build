@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { ClipboardList } from 'lucide-react'
 import { api } from '@/services/api'
 import type { Venda } from '@shared/types'
+import { formatarMoeda } from '@/utils/format'
 
 interface Props {
   onVoltar: () => void
@@ -35,14 +37,14 @@ export default function Vendas({ onVoltar }: Props) {
   return (
     <div className="flex flex-col h-full w-full p-[3rem] overflow-y-auto">
       <div className="flex items-center justify-between mb-[3rem]">
-        <div className="text-6xl font-black text-gradient tracking-tight tracking-tight">
-          VENDAS
+        <div className="text-6xl font-black tracking-tight">
+          Vendas
         </div>
         <button
           onClick={onVoltar}
           className="btn-totem-secondary h-20 w-20 min-w-[200px]"
         >
-          VOLTAR
+          Voltar
         </button>
       </div>
 
@@ -54,14 +56,14 @@ export default function Vendas({ onVoltar }: Props) {
         </div>
         <div className="panel-totem p-[3rem]">
           <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Valor Total</div>
-          <div className="text-[5rem] font-bold text-emerald-400">
-            R$ {totalValor.toFixed(2)}
+          <div className="text-[5rem] font-bold text-emerald-400 tabular-nums">
+            {formatarMoeda(totalValor)}
           </div>
         </div>
         <div className="panel-totem p-[3rem]">
           <div className="text-[1.5rem] text-slate-400 mb-[1rem]">Ticket Médio</div>
-          <div className="text-[5rem] font-bold text-white">
-            {totalVendas > 0 ? `R$ ${(totalValor / totalVendas).toFixed(2)}` : 'R$ 0,00'}
+          <div className="text-[5rem] font-bold text-white tabular-nums">
+            {formatarMoeda(totalVendas > 0 ? totalValor / totalVendas : 0)}
           </div>
         </div>
       </div>
@@ -80,7 +82,7 @@ export default function Vendas({ onVoltar }: Props) {
           </div>
         ) : vendas.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-[4rem] text-center">
-            <div className="text-[6rem] text-slate-700 mb-[1rem]">📋</div>
+            <ClipboardList size={64} className="text-slate-700 mb-[1rem]" aria-hidden />
             <div className="text-[2rem] font-bold text-slate-400">
               Nenhuma venda registrada
             </div>
@@ -108,13 +110,13 @@ export default function Vendas({ onVoltar }: Props) {
                 {vendas.map((venda) => (
                   <tr
                     key={venda.id}
-                    className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-all"
+                    className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors duration-150"
                   >
                     <td className="py-[1.5rem] text-[1.75rem] text-white">
                       {venda.produto}
                     </td>
-                    <td className="py-[1.5rem] text-[1.75rem] font-bold text-emerald-400">
-                      R$ {venda.valor.toFixed(2)}
+                    <td className="py-[1.5rem] text-[1.75rem] font-bold text-emerald-400 tabular-nums">
+                      {formatarMoeda(venda.valor)}
                     </td>
                     <td className="py-[1.5rem] text-[1.5rem] text-slate-400">
                       {new Date(venda.data).toLocaleString('pt-BR')}

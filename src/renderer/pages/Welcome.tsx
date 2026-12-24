@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { MouseEventHandler } from 'react'
+import type { KeyboardEventHandler, MouseEventHandler } from 'react'
 import { ArrowRight, Clock, Play, Printer, QrCode, UtensilsCrossed } from 'lucide-react'
 import { floatStyle } from '@/components/primitives'
 import { imagemProduto } from '@/assets/produtos'
+import { formatarMoeda } from '@/utils/format'
 
 interface Props {
   onIniciar: () => void
@@ -18,7 +19,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
   }
 
   // 5 toques no logo revelam o acesso administrativo
-  const handleLogo: MouseEventHandler<HTMLDivElement> = () => {
+  const registrarToque = () => {
     setToques((t) => {
       const proximo = t + 1
       if (proximo >= 5) {
@@ -28,27 +29,35 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
       return proximo
     })
   }
+  const handleLogo: MouseEventHandler<HTMLDivElement> = registrarToque
+  const handleLogoKey: KeyboardEventHandler<HTMLDivElement> = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      registrarToque()
+    }
+  }
 
   return (
     <div className="totem-page">
-      {/* Brilhos decorativos */}
-      <div className="absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-[var(--totem-primary)] opacity-25 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-40 -left-24 w-[460px] h-[460px] rounded-full bg-[var(--totem-accent)] opacity-20 blur-3xl pointer-events-none" />
 
       <div className="relative flex-1 min-h-0 grid lg:grid-cols-[1.05fr_0.95fr] items-center gap-10 max-w-[1200px] w-full mx-auto px-8 lg:px-12 py-10 overflow-y-auto">
         {/* Coluna principal */}
         <div className="flex flex-col items-start animate-slide-up">
           <span className="glass-chip text-slate-200 mb-6">
             <UtensilsCrossed size={18} className="text-[var(--totem-accent)]" />
-            AUTOATENDIMENTO · FAST-FOOD
+            Autoatendimento fast-food
           </span>
 
           <div
             onClick={handleLogo}
-            className="cursor-pointer active:scale-[0.98] transition-transform duration-100 select-none"
+            onKeyDown={handleLogoKey}
+            role="button"
+            tabIndex={0}
+            aria-label="Totem Build — 5 toques revelam a administração"
+            className="cursor-pointer active:scale-[0.98] transition-transform duration-150 select-none text-left"
           >
             <div className="text-[clamp(4rem,9vw,7.5rem)] font-black leading-[0.95] tracking-tight">
-              TOTEM<span className="text-gradient">.</span>
+              TOTEM<span className="text-[var(--totem-accent)]">.</span>
             </div>
             <div className="text-[clamp(1.6rem,3vw,2.6rem)] font-bold text-slate-300 leading-snug mt-2">
               Pizza, burger, pastel e açaí, <span className="text-white">sem fila.</span>
@@ -64,7 +73,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             className="btn-totem-primary mt-9 h-[76px] px-10 rounded-[1.75rem] text-[1.7rem] font-black inline-flex items-center gap-4"
           >
             <Play size={30} fill="currentColor" />
-            INICIAR ATENDIMENTO
+            Iniciar atendimento
             <ArrowRight size={28} />
           </button>
           <span className="mt-4 text-slate-500 text-lg font-semibold animate-pulse">
@@ -102,6 +111,8 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             <img
               src={imagemProduto('pizzaria-pepperoni.svg')}
               alt="Pizza Pepperoni"
+              width={800}
+              height={600}
               className="h-44 w-full object-cover"
               draggable={false}
             />
@@ -110,7 +121,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
                 <div className="text-xl font-black leading-tight">Pizza Pepperoni</div>
                 <div className="text-slate-400 font-semibold">Pizzaria · no forno</div>
               </div>
-              <div className="text-2xl font-black text-emerald-300">R$ 44,90</div>
+              <div className="text-2xl font-black text-emerald-300 tabular-nums">{formatarMoeda(44.9)}</div>
             </div>
           </div>
 
@@ -121,6 +132,8 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             <img
               src={imagemProduto('burgueria-bacon-burger.svg')}
               alt="Bacon Burger"
+              width={800}
+              height={600}
               className="h-40 w-full object-cover"
               draggable={false}
             />
@@ -129,7 +142,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
                 <div className="text-xl font-black leading-tight">Bacon Burger</div>
                 <div className="text-slate-400 font-semibold">Burgueria · artesanal</div>
               </div>
-              <div className="text-2xl font-black text-emerald-300">R$ 28,90</div>
+              <div className="text-2xl font-black text-emerald-300 tabular-nums">{formatarMoeda(28.9)}</div>
             </div>
           </div>
 
