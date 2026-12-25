@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { Check, Croissant, CupSoda, Pizza, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
 
@@ -43,27 +44,28 @@ export function ProductArt({ nome, categoria, cor = '#2563eb', className = '', i
         size={iconSize}
         strokeWidth={1.4}
         className="text-white relative drop-shadow-[0_16px_24px_rgba(0,0,0,0.35)]"
-      />
+       aria-hidden/>
     </div>
   )
 }
 
 interface StepperProps {
-  etapas: string[]
+  etapas: readonly string[]
   atual: number
 }
 
 /** Indicador de progresso do fluxo (1 · 2 · 3) como nas referências. */
 export function Stepper({ etapas, atual }: StepperProps) {
   return (
-    <div className="flex items-center justify-center gap-3 w-full max-w-[560px] mx-auto px-4">
+    <ol className="flex items-center justify-center gap-3 w-full max-w-[560px] mx-auto px-4" aria-label="Progresso do pedido">
       {etapas.map((etapa, indice) => {
         const concluida = indice < atual
         const ativa = indice === atual
         return (
-          <div key={etapa} className="flex items-center gap-3 flex-1 last:flex-none">
+          <li key={etapa} className="flex items-center gap-3 flex-1 last:flex-none">
             <div className="flex flex-col items-center gap-1.5 shrink-0">
               <div
+                aria-current={ativa ? 'step' : undefined}
                 className={`w-11 h-11 rounded-full flex items-center justify-center font-black text-lg transition-colors duration-200 ${
                   concluida
                     ? 'bg-emerald-500 text-white'
@@ -79,26 +81,28 @@ export function Stepper({ etapas, atual }: StepperProps) {
                     : undefined
                 }
               >
-                {concluida ? <Check size={22} strokeWidth={3} /> : indice + 1}
+                {concluida ? <Check size={22} strokeWidth={3}  aria-hidden/> : indice + 1}
               </div>
               <span
                 className={`text-sm font-bold whitespace-nowrap ${ativa ? 'text-white' : 'text-slate-400'}`}
               >
                 {etapa}
+                {ativa && <span className="sr-only"> (etapa atual)</span>}
+                {concluida && <span className="sr-only"> (concluída)</span>}
               </span>
             </div>
             {indice < etapas.length - 1 && (
-              <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden mb-6">
+              <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden mb-6" aria-hidden="true">
                 <div
-                  className="h-full w-full rounded-full bg-emerald-500 origin-left transition-transform duration-500"
+                  className="h-full w-full rounded-full bg-emerald-500 origin-left transition-transform duration-200"
                   style={{ transform: `scaleX(${indice < atual ? 1 : 0})` }}
                 />
               </div>
             )}
-          </div>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 
@@ -109,6 +113,24 @@ export function Stepper({ etapas, atual }: StepperProps) {
  * fielmente o layout de um QR para o modo teste/demo.
  */
 export function PseudoQRCode({ value, size = 240 }: { value: string; size?: number }) {
+  const retangulos = useMemo(() => desenharPseudoQR(value, size), [value, size])
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className="rounded-2xl bg-white p-2"
+      role="img"
+      aria-label="QR Code Pix"
+    >
+      {retangulos.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
+      ))}
+    </svg>
+  )
+}
+
+function desenharPseudoQR(value: string, size: number) {
   const N = 25
   let seed = 2166136261
   for (const ch of value) seed = Math.imul(seed ^ ch.codePointAt(0)!, 16777619)
@@ -144,20 +166,7 @@ export function PseudoQRCode({ value, size = 240 }: { value: string; size?: numb
   desenharFinder(N - 7, 0)
   desenharFinder(0, N - 7)
 
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      className="rounded-2xl bg-white p-2"
-      role="img"
-      aria-label="QR Code Pix"
-    >
-      {retangulos.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
-      ))}
-    </svg>
-  )
+  return retangulos
 }
 
 /** Código de barras decorativo do recibo. */

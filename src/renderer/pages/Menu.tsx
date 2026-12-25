@@ -34,6 +34,11 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
     carregar()
   }, [modo])
 
+  // Trocar de modo zera o filtro (categoria do modo anterior não existe no novo)
+  useEffect(() => {
+    setCategoriaAtiva('Todos')
+  }, [modo])
+
   const categorias = useMemo(
     () => ['Todos', ...Array.from(new Set(produtos.map((p) => p.categoria)))],
     [produtos]
@@ -66,7 +71,7 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
               onClick={onCancelar}
               className="btn-totem-secondary h-14 px-6 rounded-2xl text-lg font-bold inline-flex items-center gap-2 shrink-0"
             >
-              <ArrowLeft size={22} /> Voltar
+              <ArrowLeft size={22}  aria-hidden/> Voltar
             </button>
           </div>
 
@@ -86,7 +91,7 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
           ) : produtos.length === 0 ? (
             <div className="panel-totem flex flex-col items-center justify-center text-center py-16 px-8">
               <span className="w-24 h-24 rounded-full bg-white/[0.06] border border-white/12 flex items-center justify-center mb-5">
-                <ShoppingBag size={44} className="text-slate-400" />
+                <ShoppingBag size={44} className="text-slate-400"  aria-hidden/>
               </span>
               <div className="text-3xl font-black">Nenhum produto disponível</div>
               <p className="text-slate-400 text-lg font-semibold mt-2">
@@ -96,7 +101,7 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                 onClick={onCancelar}
                 className="btn-totem-secondary mt-7 h-16 px-8 rounded-3xl text-xl font-bold"
               >
-                VOLTAR
+                Voltar
               </button>
             </div>
           ) : (
@@ -105,6 +110,8 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                 {categorias.map((categoria) => (
                   <button
                     key={categoria}
+                    type="button"
+                    aria-pressed={categoriaAtiva === categoria}
                     onClick={() => setCategoriaAtiva(categoria)}
                     className={`chip-cat ${categoriaAtiva === categoria ? 'chip-cat-active' : ''}`}
                     style={
@@ -118,15 +125,22 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                 ))}
               </div>
 
+              {visiveis.length === 0 ? (
+                <div className="panel-totem text-center py-12 px-8" role="status">
+                  <div className="text-2xl font-black">Nada nesta categoria</div>
+                  <p className="text-slate-400 font-semibold mt-2">Escolha “Todos” para ver o cardápio completo.</p>
+                </div>
+              ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {visiveis.map((produto) => {
+                {visiveis.map((produto, indice) => {
                   const urlImagem = imagemProduto(produto.imagem)
                   return (
                   <button
                     key={produto.id}
                     data-id={produto.id}
                     onClick={handleSelecionar}
-                    className="product-card"
+                    className="product-card animate-stagger"
+                    style={{ animationDelay: `${Math.min(indice, 6) * 50}ms` }}
                   >
                     <div className="relative">
                       {urlImagem ? (
@@ -167,13 +181,14 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                             'linear-gradient(135deg, var(--totem-primary, #2563eb), var(--totem-accent, #3b82f6))',
                         }}
                       >
-                        <ArrowRight size={26} strokeWidth={2.6} />
+                        <ArrowRight size={26} strokeWidth={2.6}  aria-hidden/>
                       </span>
                     </div>
                   </button>
                   )
                 })}
               </div>
+              )}
             </>
           )}
         </div>

@@ -35,7 +35,7 @@ export default function Modo({ onSelecionar, onVoltar }: Props) {
               onClick={onVoltar}
               className="btn-totem-secondary h-14 px-6 rounded-2xl text-lg font-bold inline-flex items-center gap-2 shrink-0"
             >
-              <ArrowLeft size={22} /> Voltar
+              <ArrowLeft size={22}  aria-hidden/> Voltar
             </button>
           </div>
 
@@ -69,7 +69,7 @@ export default function Modo({ onSelecionar, onVoltar }: Props) {
                         className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white shadow-lg"
                         style={{ background: modo.cor }}
                       >
-                        <ArrowRight size={24} strokeWidth={2.6} />
+                        <ArrowRight size={24} strokeWidth={2.6}  aria-hidden/>
                       </span>
                     </div>
                     <p className="text-slate-400 font-semibold mt-2 leading-snug">{modo.descricao}</p>
@@ -78,7 +78,7 @@ export default function Modo({ onSelecionar, onVoltar }: Props) {
                         a partir de {formatarMoeda(menorPreco)}
                       </span>
                       <span className="glass-chip !py-1.5 text-pink-200">
-                        <Sparkles size={16} /> {CATEGORIA_DOCES}
+                        <Sparkles size={16}  aria-hidden/> {CATEGORIA_DOCES}
                       </span>
                     </div>
                   </div>

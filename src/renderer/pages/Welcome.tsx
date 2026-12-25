@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { KeyboardEventHandler, MouseEventHandler } from 'react'
+import type { MouseEventHandler } from 'react'
 import { ArrowRight, Clock, Play, Printer, QrCode, UtensilsCrossed } from 'lucide-react'
 import { floatStyle } from '@/components/primitives'
 import { imagemProduto } from '@/assets/produtos'
@@ -29,13 +29,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
       return proximo
     })
   }
-  const handleLogo: MouseEventHandler<HTMLDivElement> = registrarToque
-  const handleLogoKey: KeyboardEventHandler<HTMLDivElement> = (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      registrarToque()
-    }
-  }
+  const handleLogo: MouseEventHandler<HTMLButtonElement> = registrarToque
 
   return (
     <div className="totem-page">
@@ -44,17 +38,15 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
         {/* Coluna principal */}
         <div className="flex flex-col items-start animate-slide-up">
           <span className="glass-chip text-slate-200 mb-6">
-            <UtensilsCrossed size={18} className="text-[var(--totem-accent)]" />
+            <UtensilsCrossed size={18} className="text-[var(--totem-accent)]"  aria-hidden/>
             Autoatendimento fast-food
           </span>
 
-          <div
+          <button
+            type="button"
             onClick={handleLogo}
-            onKeyDown={handleLogoKey}
-            role="button"
-            tabIndex={0}
             aria-label="Totem Build — 5 toques revelam a administração"
-            className="cursor-pointer active:scale-[0.98] transition-transform duration-150 select-none text-left"
+            className="cursor-pointer active:scale-[0.98] transition-transform duration-150 select-none text-left bg-transparent"
           >
             <div className="text-[clamp(4rem,9vw,7.5rem)] font-black leading-[0.95] tracking-tight">
               TOTEM<span className="text-[var(--totem-accent)]">.</span>
@@ -62,7 +54,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             <div className="text-[clamp(1.6rem,3vw,2.6rem)] font-bold text-slate-300 leading-snug mt-2">
               Pizza, burger, pastel e açaí, <span className="text-white">sem fila.</span>
             </div>
-          </div>
+          </button>
 
           <p className="text-xl text-slate-400 mt-5 max-w-[520px] leading-relaxed">
             Escolha o modo do seu pedido, pague com PIX em segundos e retire no balcão.
@@ -72,11 +64,11 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             onClick={handleIniciar}
             className="btn-totem-primary mt-9 h-[76px] px-10 rounded-[1.75rem] text-[1.7rem] font-black inline-flex items-center gap-4"
           >
-            <Play size={30} fill="currentColor" />
+            <Play size={30} fill="currentColor"  aria-hidden/>
             Iniciar atendimento
-            <ArrowRight size={28} />
+            <ArrowRight size={28}  aria-hidden/>
           </button>
-          <span className="mt-4 text-slate-500 text-lg font-semibold animate-pulse">
+          <span className="mt-4 text-slate-500 text-lg font-semibold">
             Toque para começar
           </span>
 
@@ -85,27 +77,28 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
               onClick={onAdmin}
               className="mt-6 btn-totem-secondary h-16 px-8 rounded-3xl text-xl font-bold"
             >
-              ADMINISTRAÇÃO
+              Administração
             </button>
           )}
 
           <div className="flex flex-wrap gap-3 mt-10">
             <span className="glass-chip text-slate-200">
-              <QrCode size={18} className="text-emerald-300" /> PIX em segundos
+              <QrCode size={18} className="text-emerald-300"  aria-hidden/> PIX em segundos
             </span>
             <span className="glass-chip text-slate-200">
-              <Printer size={18} className="text-[var(--totem-accent)]" /> Comprovante do pedido
+              <Printer size={18} className="text-[var(--totem-accent)]"  aria-hidden/> Comprovante do pedido
             </span>
             <span className="glass-chip text-slate-200">
-              <Clock size={18} className="text-amber-300" /> Pronto em poucos minutos
+              <Clock size={18} className="text-amber-300"  aria-hidden/> Pronto em poucos minutos
             </span>
           </div>
         </div>
 
-        {/* Colagem de produtos (vitrine) */}
-        <div className="relative hidden md:block h-[520px]">
+        {/* Colagem de produtos (vitrine) — visível também em portrait/pequeno:
+            no totem vertical o produto é o herói, não só o texto */}
+        <div className="relative h-[300px] sm:h-[380px] lg:h-[520px] w-full max-w-[560px] mx-auto lg:mx-0">
           <div
-            className="absolute left-0 top-6 w-[340px] rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_35px_70px_-20px_rgba(0,0,0,0.7)] animate-floaty"
+            className="absolute left-0 top-0 lg:top-6 w-[min(340px,88%)] rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_35px_70px_-20px_rgba(0,0,0,0.7)] animate-floaty"
             style={floatStyle(-3)}
           >
             <img
@@ -126,7 +119,7 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
           </div>
 
           <div
-            className="absolute right-0 top-[240px] w-[300px] rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_35px_70px_-20px_rgba(0,0,0,0.7)] animate-floaty"
+            className="absolute right-0 top-[130px] sm:top-[170px] lg:top-[240px] w-[min(300px,64%)] rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_35px_70px_-20px_rgba(0,0,0,0.7)] animate-floaty hidden min-[420px]:block"
             style={floatStyle(3, 1.2)}
           >
             <img
@@ -146,12 +139,9 @@ export default function Welcome({ onIniciar, onAdmin }: Props) {
             </div>
           </div>
 
-          <div
-            className="absolute left-2 bottom-0 z-10 glass-chip !px-6 !py-4 text-lg text-white shadow-[0_25px_50px_-15px_rgba(0,0,0,0.7)] animate-floaty"
-            style={floatStyle(-1, 2.1)}
-          >
+          <div className="absolute left-2 bottom-0 z-10 glass-chip !px-6 !py-4 text-lg text-white shadow-[0_25px_50px_-15px_rgba(0,0,0,0.7)]">
             <span className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
-              <QrCode size={22} />
+              <QrCode size={22}  aria-hidden/>
             </span>
             Pague com PIX e retire na hora
           </div>

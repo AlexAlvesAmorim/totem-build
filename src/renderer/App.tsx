@@ -1,20 +1,25 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import Welcome from './pages/Welcome'
 import Modo from './pages/Modo'
 import Menu from './pages/Menu'
 import Pagamento from './pages/Pagamento'
 import Sucesso from './pages/Sucesso'
-import Admin from './pages/Admin'
-import Vendas from './pages/Vendas'
-import Produtos from './pages/Produtos'
 import type { ModoTotem, PaginaTotem } from '@shared/types'
 import { infoModo } from '@shared/catalogo'
+import { getThemeById } from '@shared/themes'
 import { api } from './services/api'
 import { UtensilsCrossed, Wifi, WifiOff } from 'lucide-react'
 import { Stepper } from './components/primitives'
 
+// Páginas de administração só carregam quando abertas (bundle menor no fluxo do cliente)
+const Admin = lazy(() => import('./pages/Admin'))
+const Vendas = lazy(() => import('./pages/Vendas'))
+const Produtos = lazy(() => import('./pages/Produtos'))
+
 const TEMPO_INATIVIDADE_PADRAO = 30_000
 const PIN_ADMIN_PADRAO = '0000'
+const ETAPAS_FLUXO = ['Modo', 'Cardápio', 'Pagamento'] as const
+const INDICE_ETAPA: Record<string, number> = { modo: 0, menu: 1, pagamento: 2, sucesso: 3 }
 
 function RelogioTotem() {
   const [agora, setAgora] = useState(() => new Date())
@@ -49,22 +54,29 @@ export default function App() {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', tema)
+    const raiz = document.documentElement
+    raiz.setAttribute('data-theme', tema)
+    const { texture, textureSize } = getThemeById(tema)
+    raiz.style.setProperty('--texture-image', texture)
+    raiz.style.setProperty('--texture-size', textureSize)
   }, [tema])
 
   useEffect(() => {
     const carregar = async () => {
       try {
-        const temaSalvo = await api.obterConfig('tema')
+        // Configs independentes: busca em paralelo, sem waterfall
+        const [temaSalvo, timeoutSalvo, testeSalvo, pinSalvo] = await Promise.all([
+          api.obterConfig('tema'),
+          api.obterConfig('timeout_inatividade'),
+          api.obterConfig('modo_teste'),
+          api.obterConfig('admin_pin'),
+        ])
         if (temaSalvo) setTema(temaSalvo)
-        const timeoutSalvo = await api.obterConfig('timeout_inatividade')
         if (timeoutSalvo) setTimeoutInatividade(parseInt(timeoutSalvo, 10) || TEMPO_INATIVIDADE_PADRAO)
-        const testeSalvo = await api.obterConfig('modo_teste')
         if (testeSalvo !== null) setModoTeste(testeSalvo === 'true')
-        const pinSalvo = await api.obterConfig('admin_pin')
         if (!pinSalvo) await api.salvarConfig({ admin_pin: PIN_ADMIN_PADRAO })
       } catch {
-        // valores padrao mantidos
+        // valores padrão mantidos
       } finally {
         setAdminBloqueado(false)
       }
@@ -156,8 +168,6 @@ export default function App() {
     []
   )
 
-  const etapasFluxo = ['Modo', 'Cardápio', 'Pagamento'] as const
-  const indiceEtapa: Record<string, number> = { modo: 0, menu: 1, pagamento: 2, sucesso: 3 }
   const mostrarHeaderCliente = pagina === 'modo' || pagina === 'menu' || pagina === 'pagamento' || pagina === 'sucesso'
 
   return (
@@ -171,7 +181,7 @@ export default function App() {
                 backgroundColor: 'var(--totem-primary, #2563eb)',
               }}
             >
-              <UtensilsCrossed size={26} strokeWidth={2.2} />
+              <UtensilsCrossed size={26} strokeWidth={2.2}  aria-hidden/>
             </div>
             <div className="leading-tight">
               <div className="text-xl font-black tracking-wide">TOTEM BUILD</div>
@@ -186,7 +196,7 @@ export default function App() {
             <span
               className={`glass-chip ${online ? 'text-emerald-300' : 'text-amber-300'}`}
             >
-              {online ? <Wifi size={18} /> : <WifiOff size={18} />}
+              {online ? <Wifi size={18}  aria-hidden/> : <WifiOff size={18}  aria-hidden/>}
               {online ? 'Online' : 'Offline'}
             </span>
           </div>
@@ -195,23 +205,25 @@ export default function App() {
 
       {mostrarHeaderCliente && (
         <div className="shrink-0 pt-4 pb-1">
-          <Stepper etapas={[...etapasFluxo]} atual={indiceEtapa[pagina] ?? 0} />
+          <Stepper etapas={ETAPAS_FLUXO} atual={INDICE_ETAPA[pagina] ?? 0} />
         </div>
       )}
 
       <main className="flex-1 min-h-0 flex flex-col">
       {pagina === 'admin' && adminBloqueado !== false && (
-        <Admin
-          onSair={sairAdmin}
-          onTemaSelecionado={aplicarTema}
-          temaAtual={tema}
-          timeoutAtual={timeoutInatividade}
-          onTimeoutAlterado={aplicarTimeout}
-          modoTesteAtual={modoTeste}
-          onModoTesteAlterado={aplicarModoTeste}
-          onVerVendas={irParaVendas}
-          onGerenciarProdutos={irParaProdutos}
-        />
+        <Suspense fallback={<div className="flex-1 flex items-center justify-center text-2xl font-bold text-slate-400" role="status">Carregando…</div>}>
+          <Admin
+            onSair={sairAdmin}
+            onTemaSelecionado={aplicarTema}
+            temaAtual={tema}
+            timeoutAtual={timeoutInatividade}
+            onTimeoutAlterado={aplicarTimeout}
+            modoTesteAtual={modoTeste}
+            onModoTesteAlterado={aplicarModoTeste}
+            onVerVendas={irParaVendas}
+            onGerenciarProdutos={irParaProdutos}
+          />
+        </Suspense>
       )}
       {pagina === 'welcome' && (
         <Welcome onIniciar={() => irPara('modo')} onAdmin={entrarAdmin} />
@@ -257,10 +269,14 @@ export default function App() {
         />
       )}
       {pagina === 'vendas' && (
-        <Vendas onVoltar={() => irPara('admin')} />
+        <Suspense fallback={<div className="flex-1 flex items-center justify-center text-2xl font-bold text-slate-400" role="status">Carregando…</div>}>
+          <Vendas onVoltar={() => irPara('admin')} />
+        </Suspense>
       )}
       {pagina === 'produtos' && (
-        <Produtos onVoltar={() => irPara('admin')} />
+        <Suspense fallback={<div className="flex-1 flex items-center justify-center text-2xl font-bold text-slate-400" role="status">Carregando…</div>}>
+          <Produtos onVoltar={() => irPara('admin')} />
+        </Suspense>
       )}
       </main>
     </div>

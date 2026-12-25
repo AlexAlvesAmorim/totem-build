@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { ClipboardList } from 'lucide-react'
 import { api } from '@/services/api'
 import type { Venda } from '@shared/types'
@@ -11,8 +11,15 @@ interface Props {
 export default function Vendas({ onVoltar }: Props) {
   const [vendas, setVendas] = useState<Venda[]>([])
   const [carregando, setCarregando] = useState(true)
-  const [totalVendas, setTotalVendas] = useState(0)
-  const [totalValor, setTotalValor] = useState(0)
+
+  // Totais derivados de `vendas` no render — sem estado duplicado em efeito
+  const { totalVendas, totalValor } = useMemo(
+    () => ({
+      totalVendas: vendas.length,
+      totalValor: vendas.reduce((acc, v) => acc + v.valor, 0),
+    }),
+    [vendas]
+  )
 
   useEffect(() => {
     const carregar = async () => {
@@ -20,13 +27,8 @@ export default function Vendas({ onVoltar }: Props) {
       try {
         const lista = await api.listarVendas()
         setVendas(lista as Venda[])
-        const total = lista.reduce((acc, v) => acc + v.valor, 0)
-        setTotalValor(total)
-        setTotalVendas(lista.length)
       } catch {
         setVendas([])
-        setTotalVendas(0)
-        setTotalValor(0)
       } finally {
         setCarregando(false)
       }
@@ -37,9 +39,7 @@ export default function Vendas({ onVoltar }: Props) {
   return (
     <div className="flex flex-col h-full w-full p-[3rem] overflow-y-auto">
       <div className="flex items-center justify-between mb-[3rem]">
-        <div className="text-6xl font-black tracking-tight">
-          Vendas
-        </div>
+        <h1 className="text-6xl font-black tracking-tight">Vendas</h1>
         <button
           onClick={onVoltar}
           className="btn-totem-secondary h-20 w-20 min-w-[200px]"
@@ -70,9 +70,7 @@ export default function Vendas({ onVoltar }: Props) {
 
       {/* Lista de vendas */}
       <div className="panel-totem w-full max-w-[900px] mx-auto">
-        <div className="text-[3rem] font-bold text-white mb-[3rem]">
-          Histórico de Vendas
-        </div>
+        <h2 className="text-[3rem] font-bold text-white mb-[3rem]">Histórico de Vendas</h2>
 
         {carregando ? (
           <div className="flex flex-col items-center justify-center h-[300px]">
@@ -88,7 +86,7 @@ export default function Vendas({ onVoltar }: Props) {
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" style={{ contentVisibility: 'auto' }}>
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-700 mb-[1rem]">

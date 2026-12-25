@@ -22,6 +22,8 @@ export default function Produtos({ onVoltar }: Props) {
   const [novaCor, setNovaCor] = useState('#2563eb')
   const [ativo, setAtivo] = useState(true)
   const [erroForm, setErroForm] = useState('')
+  const [produtoExcluindo, setProdutoExcluindo] = useState<Produto | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
 
   useEffect(() => {
     carregarProdutos()
@@ -42,7 +44,7 @@ export default function Produtos({ onVoltar }: Props) {
   const salvarProduto: MouseEventHandler<HTMLButtonElement> = async () => {
     setErroForm('')
     if (!novoNome.trim() || !novoPreco.trim() || !novaCategoria.trim()) {
-      setErroForm('Preencha nome, preco e categoria.')
+      setErroForm('Preencha nome, preço e categoria.')
       return
     }
 
@@ -52,7 +54,7 @@ export default function Produtos({ onVoltar }: Props) {
       ? parseFloat(precoTexto.replace(/\./g, '').replace(',', '.'))
       : parseFloat(precoTexto)
     if (!Number.isFinite(preco) || preco <= 0) {
-      setErroForm('Informe um preco valido maior que zero.')
+      setErroForm('Informe um preço válido maior que zero.')
       return
     }
 
@@ -95,13 +97,18 @@ export default function Produtos({ onVoltar }: Props) {
     setAtivo(p.ativo === 1)
   }
 
-  const excluirProduto = async (id: string) => {
-    if (!confirm('Excluir este produto?')) return
+  const confirmarExclusao = async () => {
+    if (!produtoExcluindo) return
+    setExcluindo(true)
+    setErroForm('')
     try {
-      await api.excluirProduto(id)
+      await api.excluirProduto(produtoExcluindo.id)
+      setProdutoExcluindo(null)
       await carregarProdutos()
     } catch {
-      // erro silencioso
+      setErroForm('Erro ao excluir o produto. Tente novamente.')
+    } finally {
+      setExcluindo(false)
     }
   }
 
@@ -126,9 +133,7 @@ export default function Produtos({ onVoltar }: Props) {
   return (
     <div className="flex flex-col h-full w-full p-[3rem] overflow-y-auto">
       <div className="flex items-center justify-between mb-[3rem]">
-        <div className="text-6xl font-black tracking-tight">
-          Produtos
-        </div>
+        <h1 className="text-6xl font-black tracking-tight">Produtos</h1>
         <button
           onClick={onVoltar}
           className="btn-totem-secondary h-20 w-20 min-w-[200px]"
@@ -140,9 +145,9 @@ export default function Produtos({ onVoltar }: Props) {
       {/* Formulário de produto */}
       <div className="panel-totem w-full max-w-[700px] mb-[4rem]">
         <div className="flex items-center justify-between mb-[3rem]">
-          <div className="text-[3rem] font-bold text-white">
-            {editando ? 'Editar Produto' : 'Novo Produto'}
-          </div>
+          <h2 className="text-[3rem] font-bold text-white">
+            {editando ? 'Editar produto' : 'Novo produto'}
+          </h2>
           {editando && (
             <button
               onClick={cancelarEdicao}
@@ -154,7 +159,7 @@ export default function Produtos({ onVoltar }: Props) {
         </div>
 
         {erroForm && (
-          <div className="mb-[2rem] p-[1.5rem] bg-red-900/30 border border-red-500/30 rounded-3xl text-red-300 text-[1.5rem] text-center">
+          <div role="alert" className="mb-[2rem] p-[1.5rem] bg-red-900/30 border border-red-500/30 rounded-3xl text-red-300 text-[1.5rem] text-center">
             {erroForm}
           </div>
         )}
@@ -169,7 +174,7 @@ export default function Produtos({ onVoltar }: Props) {
               type="text"
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
-              placeholder="Ex: Pizza Margherita"
+              placeholder="Ex.: Pizza Margherita…"
               className="input-totem"
             />
           </div>
@@ -184,7 +189,7 @@ export default function Produtos({ onVoltar }: Props) {
               step="0.01"
               value={novoPreco}
               onChange={(e) => setNovoPreco(e.target.value)}
-              placeholder="0,00"
+              placeholder="0,00…"
               className="input-totem"
             />
           </div>
@@ -197,7 +202,7 @@ export default function Produtos({ onVoltar }: Props) {
               type="text"
               value={novaCategoria}
               onChange={(e) => setNovaCategoria(e.target.value)}
-              placeholder="Ex: Pizzas Salgadas"
+              placeholder="Ex.: Pizzas Salgadas…"
               className="input-totem"
             />
           </div>
@@ -226,7 +231,7 @@ export default function Produtos({ onVoltar }: Props) {
               type="text"
               value={novaImagem}
               onChange={(e) => setNovaImagem(e.target.value)}
-              placeholder="Ex: burgueria-bacon-burger.svg"
+              placeholder="Ex.: burgueria-bacon-burger.svg…"
               className="input-totem"
             />
           </div>
@@ -236,6 +241,9 @@ export default function Produtos({ onVoltar }: Props) {
               {coresPredefinidas.map((cor) => (
                 <button
                   key={cor}
+                  type="button"
+                  aria-label={`Cor ${cor}`}
+                  aria-pressed={novaCor === cor}
                   onClick={() => setNovaCor(cor)}
                   className={`h-16 rounded-xl border-2 transition-[transform,box-shadow] duration-150 ${
                     novaCor === cor
@@ -248,18 +256,16 @@ export default function Produtos({ onVoltar }: Props) {
             </div>
           </div>
           <div className="flex items-end">
-            <div className="flex items-center gap-[1rem] mb-[2rem]">
+            <label htmlFor="ativo-produto" className="flex items-center gap-[1rem] mb-[2rem] cursor-pointer">
               <input
                 id="ativo-produto"
                 type="checkbox"
                 checked={ativo}
                 onChange={() => setAtivo(!ativo)}
-                className="w-[3rem] h-[3rem] rounded-full accent-emerald-500"
+                className="w-[3rem] h-[3rem] rounded-full accent-emerald-500 shrink-0"
               />
-              <label htmlFor="ativo-produto" className="text-[1.5rem] text-slate-300 cursor-pointer">
-                Produto ativo
-              </label>
-            </div>
+              <span className="text-[1.5rem] text-slate-300">Produto ativo</span>
+            </label>
           </div>
         </div>
 
@@ -275,9 +281,7 @@ export default function Produtos({ onVoltar }: Props) {
 
       {/* Lista de produtos */}
       <div className="panel-totem w-full max-w-[900px] mx-auto">
-        <div className="text-[3rem] font-bold text-white mb-[3rem]">
-          Catálogo de Produtos
-        </div>
+        <h2 className="text-[3rem] font-bold text-white mb-[3rem]">Catálogo de produtos</h2>
 
         {carregando ? (
           <div className="flex flex-col items-center justify-center h-[300px]">
@@ -342,7 +346,7 @@ export default function Produtos({ onVoltar }: Props) {
                     title="Excluir produto"
                     onClick={(e) => {
                       e.stopPropagation()
-                      excluirProduto(p.id)
+                      setProdutoExcluindo(p)
                     }}
                     className="w-14 h-14 rounded-2xl bg-red-900/30 text-red-400 border-2 border-red-500/30 active:scale-[0.97] flex items-center justify-center"
                   >
@@ -354,6 +358,48 @@ export default function Produtos({ onVoltar }: Props) {
           </div>
         )}
       </div>
+
+      {/* Confirmação de exclusão — modal próprio (nada de confirm() do sistema) */}
+      {produtoExcluindo && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6"
+          style={{ overscrollBehavior: 'contain' }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="titulo-excluir-produto"
+            aria-describedby="descricao-excluir-produto"
+            className="panel-totem w-full max-w-[560px] text-center animate-pop"
+          >
+            <h2 id="titulo-excluir-produto" className="text-[2.5rem] font-black text-white">
+              Excluir produto?
+            </h2>
+            <p id="descricao-excluir-produto" className="text-slate-300 text-[1.5rem] font-semibold mt-4">
+              “{produtoExcluindo.nome}” sai do catálogo na hora. Essa ação não tem desfazer.
+            </p>
+            <div className="grid grid-cols-2 gap-4 mt-8">
+              <button
+                type="button"
+                autoFocus
+                disabled={excluindo}
+                onClick={() => setProdutoExcluindo(null)}
+                className="btn-totem-secondary h-20 rounded-3xl text-2xl font-bold disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={excluindo}
+                onClick={() => void confirmarExclusao()}
+                className="btn-totem-danger h-20 rounded-3xl text-2xl font-bold disabled:opacity-50"
+              >
+                {excluindo ? 'Excluindo…' : 'Excluir produto'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

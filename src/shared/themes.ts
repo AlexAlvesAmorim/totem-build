@@ -15,6 +15,10 @@ export interface ThemePalette {
   danger: string
   dangerHover: string
   dangerBorder: string
+  /** Textura de fundo (CSS background-image) aplicada sobre o fundo escuro. */
+  texture: string
+  /** background-size da textura (padrões em grade usam tamanhos pequenos). */
+  textureSize: string
 }
 
 export const THEMES: ThemePalette[] = [
@@ -35,6 +39,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'radial-gradient(60rem 30rem at 15% -10%, #3b82f633, transparent 60%), radial-gradient(50rem 26rem at 90% 110%, #2563eb2e, transparent 60%), radial-gradient(36rem 20rem at 82% 0%, #06b6d426, transparent 55%)',
+    textureSize: 'auto',
   },
   {
     id: 'vermello',
@@ -53,6 +59,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'repeating-linear-gradient(45deg, #dc26261f 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, #ef444414 0 2px, transparent 2px 14px), radial-gradient(48rem 28rem at 85% -10%, #dc262633, transparent 60%)',
+    textureSize: 'auto',
   },
   {
     id: 'esmeralda',
@@ -71,6 +79,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'radial-gradient(#0596692e 1.5px, transparent 1.6px), radial-gradient(44rem 26rem at 10% 100%, #05966926, transparent 60%)',
+    textureSize: '24px 24px, auto',
   },
   {
     id: 'ambar',
@@ -89,6 +99,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'repeating-conic-gradient(from -90deg at 50% 115%, #d9770622 0deg 6deg, transparent 6deg 12deg), radial-gradient(40rem 24rem at 50% 118%, #f59e0b2e, transparent 60%)',
+    textureSize: 'auto',
   },
   {
     id: 'roxo',
@@ -107,6 +119,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'repeating-linear-gradient(45deg, transparent 0 13px, #7c3aed26 13px 15px, transparent 15px 28px), repeating-linear-gradient(-45deg, transparent 0 13px, #8b5cf61f 13px 15px, transparent 15px 28px)',
+    textureSize: 'auto',
   },
   {
     id: 'indigo',
@@ -125,6 +139,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'radial-gradient(circle at 18% 24%, #ffffff26 1px, transparent 1.8px), radial-gradient(circle at 68% 12%, #ffffff1f 1px, transparent 1.8px), radial-gradient(circle at 84% 42%, #a5b4fc2e 1.4px, transparent 2.2px), radial-gradient(circle at 34% 66%, #ffffff1a 1px, transparent 1.8px), radial-gradient(circle at 56% 84%, #ffffff22 1.2px, transparent 2px), radial-gradient(circle at 8% 88%, #c7d2fe24 1px, transparent 1.8px), radial-gradient(46rem 28rem at 90% -10%, #6366f12e, transparent 60%)',
+    textureSize: 'auto',
   },
   {
     id: 'rosa',
@@ -143,6 +159,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'radial-gradient(#db27772e 2.5px, transparent 2.6px), radial-gradient(42rem 26rem at 85% 105%, #ec489926, transparent 60%)',
+    textureSize: '34px 34px, auto',
   },
   {
     id: 'ciano',
@@ -161,6 +179,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'repeating-radial-gradient(circle at 50% 118%, #06b6d41f 0 2px, transparent 2px 26px), radial-gradient(44rem 24rem at 50% 112%, #0891b22b, transparent 60%)',
+    textureSize: 'auto',
   },
   {
     id: 'cinza',
@@ -179,6 +199,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'radial-gradient(#94a3b833 1px, transparent 1.2px), radial-gradient(44rem 26rem at 12% -10%, #64748b24, transparent 60%)',
+    textureSize: '7px 7px, auto',
   },
   {
     id: 'laranja',
@@ -197,6 +219,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'repeating-linear-gradient(115deg, #ea580c24 0 10px, transparent 10px 26px), radial-gradient(46rem 26rem at 88% -10%, #f9731630, transparent 60%)',
+    textureSize: 'auto',
   },
   {
     id: 'slate',
@@ -215,6 +239,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'repeating-linear-gradient(90deg, #94a3b81f 0 1px, transparent 1px 12px), radial-gradient(46rem 26rem at 88% -10%, #64748b1f, transparent 60%)',
+    textureSize: 'auto',
   },
   {
     id: 'violeta',
@@ -233,6 +259,8 @@ export const THEMES: ThemePalette[] = [
     danger: '#dc2626',
     dangerHover: '#b91c1c',
     dangerBorder: '#991b1b',
+    texture: 'conic-gradient(#a855f71c 25%, transparent 0 50%, #6d28d912 0 75%, transparent 0), radial-gradient(44rem 26rem at 85% -10%, #a855f72b, transparent 60%)',
+    textureSize: '56px 56px, auto',
   },
 ]
 
