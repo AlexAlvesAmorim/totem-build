@@ -15,6 +15,7 @@ export default function Produtos({ onVoltar }: Props) {
   const [carregando, setCarregando] = useState(true)
   const [editando, setEditando] = useState<Produto | null>(null)
   const [novoNome, setNovoNome] = useState('')
+  const [novaDescricao, setNovaDescricao] = useState('')
   const [novoPreco, setNovoPreco] = useState('')
   const [novaCategoria, setNovaCategoria] = useState('')
   const [novoModo, setNovoModo] = useState<ModoTotem>('pizzaria')
@@ -61,6 +62,7 @@ export default function Produtos({ onVoltar }: Props) {
     const produto = {
       id: editando ? editando.id : `prod_${Date.now()}`,
       nome: novoNome,
+      descricao: novaDescricao.trim(),
       preco,
       categoria: novaCategoria,
       cor: novaCor,
@@ -74,6 +76,7 @@ export default function Produtos({ onVoltar }: Props) {
       await api.salvarProduto(produto)
       setEditando(null)
       setNovoNome('')
+      setNovaDescricao('')
       setNovoPreco('')
       setNovaCategoria('')
       setNovoModo('pizzaria')
@@ -89,6 +92,7 @@ export default function Produtos({ onVoltar }: Props) {
   const editarProduto = (p: Produto) => {
     setEditando(p)
     setNovoNome(p.nome)
+    setNovaDescricao(p.descricao || '')
     setNovoPreco(p.preco.toString())
     setNovaCategoria(p.categoria)
     setNovoModo(p.modo ?? 'pizzaria')
@@ -116,6 +120,7 @@ export default function Produtos({ onVoltar }: Props) {
     setErroForm('')
     setEditando(null)
     setNovoNome('')
+    setNovaDescricao('')
     setNovoPreco('')
     setNovaCategoria('')
     setNovoModo('pizzaria')
@@ -205,6 +210,21 @@ export default function Produtos({ onVoltar }: Props) {
               placeholder="Ex.: Pizzas Salgadas…"
               className="input-totem"
             />
+          </div>
+          <div className="md:col-span-3">
+            <label htmlFor="produto-descricao" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Descrição</label>
+            <textarea
+              id="produto-descricao"
+              name="descricao"
+              autoComplete="off"
+              rows={2}
+              maxLength={120}
+              value={novaDescricao}
+              onChange={(e) => setNovaDescricao(e.target.value)}
+              placeholder="Ex.: Molho de tomate, muçarela fresca e manjericão…"
+              className="input-totem w-full resize-none"
+            />
+            <div className="text-[1rem] text-slate-500 mt-[0.5rem]">Aparece no cardápio, embaixo do nome. Pode deixar vazio.</div>
           </div>
           <div>
             <label htmlFor="produto-modo" className="block text-[1.5rem] text-slate-400 mb-[1rem]">Modo</label>
@@ -315,6 +335,9 @@ export default function Produtos({ onVoltar }: Props) {
                     <div className="text-[1.25rem] text-slate-400">
                       {infoModo(p.modo).rotulo} • {p.categoria} • <span className="tabular-nums">{formatarMoeda(p.preco)}</span>
                     </div>
+                    {p.descricao && (
+                      <div className="text-[1.25rem] text-slate-400 line-clamp-2 max-w-[640px]">{p.descricao}</div>
+                    )}
                     {p.imagem && (
                       <div className="text-[1rem] text-slate-500">{p.imagem}</div>
                     )}

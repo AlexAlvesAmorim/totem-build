@@ -72,6 +72,7 @@ export function initDatabase(): BetterSqlite3Database {
     CREATE TABLE IF NOT EXISTS produtos (
       id TEXT PRIMARY KEY,
       nome TEXT NOT NULL,
+      descricao TEXT NOT NULL DEFAULT '',
       preco REAL NOT NULL,
       categoria TEXT NOT NULL,
       cor TEXT NOT NULL,
@@ -90,6 +91,7 @@ export function initDatabase(): BetterSqlite3Database {
   garantirColuna('produtos', 'imagem', "TEXT NOT NULL DEFAULT ''")
   garantirColuna('produtos', 'ativo', 'INTEGER NOT NULL DEFAULT 1')
   garantirColuna('produtos', 'ordem', 'INTEGER NOT NULL DEFAULT 0')
+  garantirColuna('produtos', 'descricao', "TEXT NOT NULL DEFAULT ''")
 
   // Catálogo fast-food versionado: a cada versão, substitui os produtos pelos
   // padrões (15 por modo) em transação — vendas históricas não são afetadas
@@ -104,16 +106,26 @@ export function initDatabase(): BetterSqlite3Database {
     const substituirCatalogo = conn.transaction(() => {
       conn.prepare('DELETE FROM produtos').run()
       const inserirProduto = conn.prepare(
-        'INSERT INTO produtos (id, nome, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
+        'INSERT INTO produtos (id, nome, descricao, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
       )
       for (const p of CATALOGO_PRODUTOS) {
-        inserirProduto.run(p.id, p.nome, p.preco, p.categoria, p.cor, p.modo, p.imagem, p.ordem)
+        inserirProduto.run(p.id, p.nome, p.descricao, p.preco, p.categoria, p.cor, p.modo, p.imagem, p.ordem)
       }
       conn
         .prepare('INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES (?, ?)')
         .run('catalogo_versao', String(VERSAO_CATALOGO))
     })
     substituirCatalogo()
+  }
+
+  // Backfill de descrições: preenche só produtos do catálogo ainda sem texto.
+  // Não bumpa a versão do catálogo (isso apagaria produtos/preços editados no
+  // painel Admin); descrições já preenchidas pelo operador são preservadas.
+  const preencherDescricao = conn.prepare(
+    "UPDATE produtos SET descricao = ? WHERE id = ? AND (descricao = '' OR descricao IS NULL)"
+  )
+  for (const p of CATALOGO_PRODUTOS) {
+    preencherDescricao.run(p.descricao, p.id)
   }
 
   return db
@@ -240,9 +252,10 @@ export function registerDatabaseHandlers(
 
   // Salvar/atualizar produto
   ipcMain.handle('produto:salvar', (_event, produto) => {
-    const { id, nome, preco, categoria, cor, modo, imagem, ativo, ordem } = produto as {
+    const { id, nome, descricao, preco, categoria, cor, modo, imagem, ativo, ordem } = produto as {
       id: string
       nome: string
+      descricao?: string
       preco: number
       categoria: string
       cor: string
@@ -259,20 +272,21 @@ export function registerDatabaseHandlers(
     }
     const corFinal = cor?.trim() || '#2563eb'
     const imagemFinal = typeof imagem === 'string' ? imagem.trim() : ''
+    const descricaoFinal = typeof descricao === 'string' ? descricao.trim() : ''
     const conn = getDb()
     const existente = conn.prepare('SELECT id FROM produtos WHERE id = ?').get(id)
     if (existente) {
       conn
         .prepare(
-          'UPDATE produtos SET nome = ?, preco = ?, categoria = ?, cor = ?, modo = ?, imagem = ?, ativo = ?, ordem = ? WHERE id = ?'
+          'UPDATE produtos SET nome = ?, descricao = ?, preco = ?, categoria = ?, cor = ?, modo = ?, imagem = ?, ativo = ?, ordem = ? WHERE id = ?'
         )
-        .run(nome, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem, id)
+        .run(nome, descricaoFinal, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem, id)
     } else {
       conn
         .prepare(
-          'INSERT INTO produtos (id, nome, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          'INSERT INTO produtos (id, nome, descricao, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
-        .run(id, nome, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem)
+        .run(id, nome, descricaoFinal, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem)
     }
     return { sucesso: true }
   })

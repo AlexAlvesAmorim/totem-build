@@ -15,6 +15,7 @@ export type ModoTotem = 'pizzaria' | 'burgueria' | 'pastelaria'
 export interface Produto {
   id: string
   nome: string
+  descricao: string
   preco: number
   categoria: string
   cor: string

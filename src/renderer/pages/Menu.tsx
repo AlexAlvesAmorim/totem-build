@@ -172,7 +172,11 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                     <div className="p-6 flex items-center justify-between gap-4">
                       <div className="min-w-0">
                         <div className="text-2xl font-black leading-tight line-clamp-2">{produto.nome}</div>
-                        <div className="text-slate-400 font-semibold mt-1">Toque para selecionar</div>
+                        {produto.descricao ? (
+                          <div className="text-slate-300 font-semibold leading-snug mt-1 line-clamp-2">{produto.descricao}</div>
+                        ) : (
+                          <div className="text-slate-400 font-semibold mt-1">Toque para selecionar</div>
+                        )}
                       </div>
                       <span
                         className="w-14 h-14 shrink-0 rounded-full flex items-center justify-center text-white shadow-[0_16px_30px_-10px_rgba(0,0,0,0.6)]"
