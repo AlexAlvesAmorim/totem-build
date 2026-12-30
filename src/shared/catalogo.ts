@@ -47,6 +47,7 @@ export interface ProdutoCatalogo {
   id: string
   nome: string
   descricao: string
+  tag?: string // selo no cardápio; catálogo padrão não usa ('' via ?? no INSERT)
   preco: number
   categoria: string
   cor: string

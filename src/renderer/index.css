@@ -484,6 +484,16 @@
     animation: pop-in 0.3s var(--ease-out) both;
   }
 
+  /* Painel lateral do Admin (editor de produto): entra da direita, sem coreografia */
+  @keyframes drawer-in {
+    from { opacity: 0.4; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .animate-drawer-in {
+    animation: drawer-in 0.25s var(--ease-out) both;
+  }
+
   /* Stagger em grades (Menu): fill backwards só durante o atraso;
      ao terminar, não segura o transform — o hover do card continua livre. */
   .animate-stagger {

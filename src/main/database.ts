@@ -73,6 +73,7 @@ export function initDatabase(): BetterSqlite3Database {
       id TEXT PRIMARY KEY,
       nome TEXT NOT NULL,
       descricao TEXT NOT NULL DEFAULT '',
+      tag TEXT NOT NULL DEFAULT '',
       preco REAL NOT NULL,
       categoria TEXT NOT NULL,
       cor TEXT NOT NULL,
@@ -92,6 +93,7 @@ export function initDatabase(): BetterSqlite3Database {
   garantirColuna('produtos', 'ativo', 'INTEGER NOT NULL DEFAULT 1')
   garantirColuna('produtos', 'ordem', 'INTEGER NOT NULL DEFAULT 0')
   garantirColuna('produtos', 'descricao', "TEXT NOT NULL DEFAULT ''")
+  garantirColuna('produtos', 'tag', "TEXT NOT NULL DEFAULT ''")
 
   // Catálogo fast-food versionado: a cada versão, substitui os produtos pelos
   // padrões (15 por modo) em transação — vendas históricas não são afetadas
@@ -106,10 +108,10 @@ export function initDatabase(): BetterSqlite3Database {
     const substituirCatalogo = conn.transaction(() => {
       conn.prepare('DELETE FROM produtos').run()
       const inserirProduto = conn.prepare(
-        'INSERT INTO produtos (id, nome, descricao, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
+        'INSERT INTO produtos (id, nome, descricao, tag, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
       )
       for (const p of CATALOGO_PRODUTOS) {
-        inserirProduto.run(p.id, p.nome, p.descricao, p.preco, p.categoria, p.cor, p.modo, p.imagem, p.ordem)
+        inserirProduto.run(p.id, p.nome, p.descricao, p.tag ?? '', p.preco, p.categoria, p.cor, p.modo, p.imagem, p.ordem)
       }
       conn
         .prepare('INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES (?, ?)')
@@ -252,10 +254,11 @@ export function registerDatabaseHandlers(
 
   // Salvar/atualizar produto
   ipcMain.handle('produto:salvar', (_event, produto) => {
-    const { id, nome, descricao, preco, categoria, cor, modo, imagem, ativo, ordem } = produto as {
+    const { id, nome, descricao, tag, preco, categoria, cor, modo, imagem, ativo, ordem } = produto as {
       id: string
       nome: string
       descricao?: string
+      tag?: string
       preco: number
       categoria: string
       cor: string
@@ -273,20 +276,21 @@ export function registerDatabaseHandlers(
     const corFinal = cor?.trim() || '#2563eb'
     const imagemFinal = typeof imagem === 'string' ? imagem.trim() : ''
     const descricaoFinal = typeof descricao === 'string' ? descricao.trim() : ''
+    const tagFinal = typeof tag === 'string' ? tag.trim().slice(0, 24) : ''
     const conn = getDb()
     const existente = conn.prepare('SELECT id FROM produtos WHERE id = ?').get(id)
     if (existente) {
       conn
         .prepare(
-          'UPDATE produtos SET nome = ?, descricao = ?, preco = ?, categoria = ?, cor = ?, modo = ?, imagem = ?, ativo = ?, ordem = ? WHERE id = ?'
+          'UPDATE produtos SET nome = ?, descricao = ?, tag = ?, preco = ?, categoria = ?, cor = ?, modo = ?, imagem = ?, ativo = ?, ordem = ? WHERE id = ?'
         )
-        .run(nome, descricaoFinal, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem, id)
+        .run(nome, descricaoFinal, tagFinal, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem, id)
     } else {
       conn
         .prepare(
-          'INSERT INTO produtos (id, nome, descricao, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          'INSERT INTO produtos (id, nome, descricao, tag, preco, categoria, cor, modo, imagem, ativo, ordem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
-        .run(id, nome, descricaoFinal, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem)
+        .run(id, nome, descricaoFinal, tagFinal, preco, categoria, corFinal, modo, imagemFinal, ativo ? 1 : 0, ordem)
     }
     return { sucesso: true }
   })

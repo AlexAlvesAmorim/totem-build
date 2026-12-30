@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import type { MouseEventHandler } from 'react'
-import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ShoppingBag, Sparkles } from 'lucide-react'
 import { api } from '@/services/api'
 import type { ModoTotem, Produto } from '@shared/types'
 import { CATEGORIA_DOCES, infoModo } from '@shared/catalogo'
@@ -165,6 +165,11 @@ export default function Menu({ modo, onSelecionarProduto, onCancelar }: Props) {
                       <span className="absolute top-4 left-4 glass-chip !py-1.5 text-white shadow-lg">
                         {produto.categoria}
                       </span>
+                      {produto.tag && (
+                        <span className="absolute top-4 right-4 glass-chip !py-1.5 bg-amber-400 text-slate-950 border-transparent shadow-lg">
+                          <Sparkles size={16} aria-hidden /> {produto.tag}
+                        </span>
+                      )}
                       <span className="absolute bottom-4 right-4 bg-white text-slate-950 font-black text-xl px-4 py-2 rounded-full shadow-[0_16px_30px_-10px_rgba(0,0,0,0.5)] tabular-nums">
                         {formatarMoeda(produto.preco)}
                       </span>

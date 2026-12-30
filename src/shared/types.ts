@@ -16,6 +16,7 @@ export interface Produto {
   id: string
   nome: string
   descricao: string
+  tag: string // selo exibido no cardápio ('' = nenhum, ex.: "Mais pedido")
   preco: number
   categoria: string
   cor: string
